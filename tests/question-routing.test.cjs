@@ -74,7 +74,8 @@ function rejected(root, event_id, type, payload, code) {
 
 test("question-routing capability advertises the preferred renderer without removing durable exchanges", () => {
   const value = store.capabilities();
-  assert.equal(RENDERER, "lead-markdown-v10");
+  const built = require("../scripts/lib/authoring.cjs").build({ at: "question-routing:event-init", op: "exchange_prepared", exchange: {} });
+  assert.equal(built.request.payload.exchange.renderer, RENDERER);
   assert.ok(value.renderers.includes("lead-markdown-v7"));
   assert.ok(value.renderers.includes("lead-markdown-v6"));
   assert.ok(value.renderers.includes(RENDERER));

@@ -1,0 +1,2108 @@
+{
+  "source_sha256": {
+    "scripts/lib/response-layout.cjs": "75aadb7a9b10c7b38f41579d6936e3f477b12b7a847a4f31811fe40579ac510d",
+    "scripts/lib/writing.cjs": "02f2d582002e7f884b60b9774e16a852d24450f6c336e406f19ee5ace163e9fe",
+    "scripts/lib/v8/workflow.cjs": "acf6ca73c55cc0948d0c2c6cadd30593418333581d80c53ffc6209c6d4140a35",
+    "scripts/lib/v8/store.cjs": "1af8b1065eb184bfe8ab21d2085d3a513cb1e149b7550b2190c66081030b4a1d"
+  },
+  "cases": [
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v9",
+        "response": {
+          "user_questions": [
+            {
+              "question_ref": "q-user",
+              "text": "What is known?",
+              "echo_question": true,
+              "answer": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+              "status": "pending",
+              "basis_refs": [
+                "source-user"
+              ],
+              "scope_ref": "scope-alpha"
+            }
+          ],
+          "explanations": [
+            {
+              "text": "💬 This body character is authored content.",
+              "basis_refs": [
+                "source-0"
+              ]
+            },
+            {
+              "text": "Explanation 2.",
+              "basis_refs": [
+                "source-1"
+              ]
+            },
+            {
+              "text": "Explanation 3.",
+              "basis_refs": [
+                "source-2"
+              ]
+            },
+            {
+              "text": "Explanation 4.",
+              "basis_refs": [
+                "source-3"
+              ]
+            },
+            {
+              "text": "Explanation 5.",
+              "basis_refs": [
+                "source-4"
+              ]
+            },
+            {
+              "text": "Explanation 6.",
+              "basis_refs": [
+                "source-5"
+              ]
+            },
+            {
+              "text": "Explanation 7.",
+              "basis_refs": [
+                "source-6"
+              ]
+            },
+            {
+              "text": "Explanation 8.",
+              "basis_refs": [
+                "source-7"
+              ]
+            },
+            {
+              "text": "Explanation 9.",
+              "basis_refs": [
+                "source-8"
+              ]
+            },
+            {
+              "text": "Explanation 10.",
+              "basis_refs": [
+                "source-9"
+              ]
+            }
+          ],
+          "findings": {
+            "summary": "The estimate remains inconclusive.",
+            "diagnostics": [
+              "Timing checked."
+            ],
+            "limitations": [
+              "Measurement meaning remains unknown."
+            ],
+            "work_refs": [
+              "review-alpha"
+            ]
+          },
+          "status": "Reviewed the preceding turn's supplied records.",
+          "questions": [
+            {
+              "question_ref": "q-consultant-0",
+              "text": "Question 1?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-1",
+              "text": "Question 2?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-2",
+              "text": "Question 3?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-3",
+              "text": "Question 4?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-4",
+              "text": "Question 5?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-5",
+              "text": "Question 6?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-6",
+              "text": "Question 7?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-7",
+              "text": "Question 8?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-8",
+              "text": "Question 9?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-9",
+              "text": "Question 10?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-10",
+              "text": "Question 11?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-11",
+              "text": "Question 12?",
+              "why": "Its answer may change the interpretation."
+            }
+          ],
+          "next_steps": [
+            {
+              "option_id": "scoped-option",
+              "label": "Describe the rows",
+              "actor": "consultant",
+              "scope": "Retain the known limits.",
+              "scope_ref": "scope-alpha",
+              "scope_file": "C:/synthetic/scopes/scope-alpha.md",
+              "proposal": {
+                "target": "Mean contrast.",
+                "population": "These synthetic rows.",
+                "evidence": "Supplied synthetic rows.",
+                "approach": "Descriptive contrast.",
+                "checks": [
+                  "Check timing and outcome definition."
+                ],
+                "outputs": "Qualified notes.",
+                "claim_boundary": "No causal effect is established."
+              },
+              "basis_refs": [
+                "source-user"
+              ]
+            },
+            {
+              "option_id": "discuss-0",
+              "label": "Discuss 1",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-1",
+              "label": "Discuss 2",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-2",
+              "label": "Discuss 3",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-3",
+              "label": "Discuss 4",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-4",
+              "label": "Discuss 5",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-5",
+              "label": "Discuss 6",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-6",
+              "label": "Discuss 7",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-7",
+              "label": "Discuss 8",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-8",
+              "label": "Discuss 9",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-9",
+              "label": "Discuss 10",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-10",
+              "label": "Discuss 11",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            }
+          ]
+        }
+      },
+      "markdown": "[To answer your question]\n\n[1] What is known?\n\nThe contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```\n\n[2] 💬 This body character is authored content.\n\n[3] Explanation 2.\n\n[4] Explanation 3.\n\n[5] Explanation 4.\n\n[6] Explanation 5.\n\n[7] Explanation 6.\n\n[8] Explanation 7.\n\n[9] Explanation 8.\n\n[10] Explanation 9.\n\n[11] Explanation 10.\n\n[12] The estimate remains inconclusive.\n\nChecks: Timing checked.\n\nLimits: Measurement meaning remains unknown.\n\n[What has been done]\n\nReviewed the preceding turn's supplied records.\n\n[Questions for you]\n\n[1] Question 1?\n\nIts answer may change the interpretation.\n\n[2] Question 2?\n\nIts answer may change the interpretation.\n\n[3] Question 3?\n\nIts answer may change the interpretation.\n\n[4] Question 4?\n\nIts answer may change the interpretation.\n\n[5] Question 5?\n\nIts answer may change the interpretation.\n\n[6] Question 6?\n\nIts answer may change the interpretation.\n\n[7] Question 7?\n\nIts answer may change the interpretation.\n\n[8] Question 8?\n\nIts answer may change the interpretation.\n\n[9] Question 9?\n\nIts answer may change the interpretation.\n\n[10] Question 10?\n\nIts answer may change the interpretation.\n\n[11] Question 11?\n\nIts answer may change the interpretation.\n\n[12] Question 12?\n\nIts answer may change the interpretation.\n\n[Next steps]\n\n[1] Describe the rows\n\nRetain the known limits.\n\nMean contrast. These synthetic rows. No causal effect is established. Descriptive contrast. Evidence: Supplied synthetic rows. Checks: Check timing and outcome definition. Output: Qualified notes.\n\n[Full saved scope](<C:/synthetic/scopes/scope-alpha.md>)\n\n[2] Discuss 1\n\nExplain the remaining uncertainty.\n\n[3] Discuss 2\n\nExplain the remaining uncertainty.\n\n[4] Discuss 3\n\nExplain the remaining uncertainty.\n\n[5] Discuss 4\n\nExplain the remaining uncertainty.\n\n[6] Discuss 5\n\nExplain the remaining uncertainty.\n\n[7] Discuss 6\n\nExplain the remaining uncertainty.\n\n[8] Discuss 7\n\nExplain the remaining uncertainty.\n\n[9] Discuss 8\n\nExplain the remaining uncertainty.\n\n[10] Discuss 9\n\nExplain the remaining uncertainty.\n\n[11] Discuss 10\n\nExplain the remaining uncertainty.\n\n[12] Discuss 11\n\nExplain the remaining uncertainty.",
+      "sha256": "6f56b8361795e8d35ac1fc406402d0b8e384c4acf8d3a63f90e670f1eea8829c",
+      "items": [
+        {
+          "section": "To answer your question",
+          "position": 1,
+          "kind": "answer",
+          "source_path": "response.user_questions[0]",
+          "text": "What is known?\n\nThe contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+          "refs": [
+            "q-user",
+            "source-user"
+          ],
+          "question_ref": "q-user"
+        },
+        {
+          "section": "To answer your question",
+          "position": 2,
+          "kind": "explanation",
+          "source_path": "response.explanations[0]",
+          "text": "💬 This body character is authored content.",
+          "refs": [
+            "source-0"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 3,
+          "kind": "explanation",
+          "source_path": "response.explanations[1]",
+          "text": "Explanation 2.",
+          "refs": [
+            "source-1"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 4,
+          "kind": "explanation",
+          "source_path": "response.explanations[2]",
+          "text": "Explanation 3.",
+          "refs": [
+            "source-2"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 5,
+          "kind": "explanation",
+          "source_path": "response.explanations[3]",
+          "text": "Explanation 4.",
+          "refs": [
+            "source-3"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 6,
+          "kind": "explanation",
+          "source_path": "response.explanations[4]",
+          "text": "Explanation 5.",
+          "refs": [
+            "source-4"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 7,
+          "kind": "explanation",
+          "source_path": "response.explanations[5]",
+          "text": "Explanation 6.",
+          "refs": [
+            "source-5"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 8,
+          "kind": "explanation",
+          "source_path": "response.explanations[6]",
+          "text": "Explanation 7.",
+          "refs": [
+            "source-6"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 9,
+          "kind": "explanation",
+          "source_path": "response.explanations[7]",
+          "text": "Explanation 8.",
+          "refs": [
+            "source-7"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 10,
+          "kind": "explanation",
+          "source_path": "response.explanations[8]",
+          "text": "Explanation 9.",
+          "refs": [
+            "source-8"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 11,
+          "kind": "explanation",
+          "source_path": "response.explanations[9]",
+          "text": "Explanation 10.",
+          "refs": [
+            "source-9"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 12,
+          "kind": "findings",
+          "source_path": "response.findings",
+          "text": "The estimate remains inconclusive.\n\nChecks: Timing checked.\n\nLimits: Measurement meaning remains unknown.",
+          "refs": [
+            "review-alpha"
+          ]
+        },
+        {
+          "section": "What has been done",
+          "position": null,
+          "kind": "summary",
+          "source_path": "response.status",
+          "text": "Reviewed the preceding turn's supplied records.",
+          "refs": []
+        },
+        {
+          "section": "Questions for you",
+          "position": 1,
+          "kind": "question",
+          "source_path": "response.questions[0]",
+          "text": "Question 1?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-0"
+          ],
+          "question_ref": "q-consultant-0"
+        },
+        {
+          "section": "Questions for you",
+          "position": 2,
+          "kind": "question",
+          "source_path": "response.questions[1]",
+          "text": "Question 2?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-1"
+          ],
+          "question_ref": "q-consultant-1"
+        },
+        {
+          "section": "Questions for you",
+          "position": 3,
+          "kind": "question",
+          "source_path": "response.questions[2]",
+          "text": "Question 3?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-2"
+          ],
+          "question_ref": "q-consultant-2"
+        },
+        {
+          "section": "Questions for you",
+          "position": 4,
+          "kind": "question",
+          "source_path": "response.questions[3]",
+          "text": "Question 4?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-3"
+          ],
+          "question_ref": "q-consultant-3"
+        },
+        {
+          "section": "Questions for you",
+          "position": 5,
+          "kind": "question",
+          "source_path": "response.questions[4]",
+          "text": "Question 5?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-4"
+          ],
+          "question_ref": "q-consultant-4"
+        },
+        {
+          "section": "Questions for you",
+          "position": 6,
+          "kind": "question",
+          "source_path": "response.questions[5]",
+          "text": "Question 6?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-5"
+          ],
+          "question_ref": "q-consultant-5"
+        },
+        {
+          "section": "Questions for you",
+          "position": 7,
+          "kind": "question",
+          "source_path": "response.questions[6]",
+          "text": "Question 7?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-6"
+          ],
+          "question_ref": "q-consultant-6"
+        },
+        {
+          "section": "Questions for you",
+          "position": 8,
+          "kind": "question",
+          "source_path": "response.questions[7]",
+          "text": "Question 8?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-7"
+          ],
+          "question_ref": "q-consultant-7"
+        },
+        {
+          "section": "Questions for you",
+          "position": 9,
+          "kind": "question",
+          "source_path": "response.questions[8]",
+          "text": "Question 9?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-8"
+          ],
+          "question_ref": "q-consultant-8"
+        },
+        {
+          "section": "Questions for you",
+          "position": 10,
+          "kind": "question",
+          "source_path": "response.questions[9]",
+          "text": "Question 10?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-9"
+          ],
+          "question_ref": "q-consultant-9"
+        },
+        {
+          "section": "Questions for you",
+          "position": 11,
+          "kind": "question",
+          "source_path": "response.questions[10]",
+          "text": "Question 11?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-10"
+          ],
+          "question_ref": "q-consultant-10"
+        },
+        {
+          "section": "Questions for you",
+          "position": 12,
+          "kind": "question",
+          "source_path": "response.questions[11]",
+          "text": "Question 12?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-11"
+          ],
+          "question_ref": "q-consultant-11"
+        },
+        {
+          "section": "Next steps",
+          "position": 1,
+          "kind": "option",
+          "source_path": "response.next_steps[0]",
+          "text": "Describe the rows\n\nRetain the known limits.\n\nMean contrast. These synthetic rows. No causal effect is established. Descriptive contrast. Evidence: Supplied synthetic rows. Checks: Check timing and outcome definition. Output: Qualified notes.\n\n[Full saved scope](<C:/synthetic/scopes/scope-alpha.md>)",
+          "refs": [
+            "scope-alpha",
+            "source-user"
+          ],
+          "option_id": "scoped-option",
+          "scope_ref": "scope-alpha"
+        },
+        {
+          "section": "Next steps",
+          "position": 2,
+          "kind": "option",
+          "source_path": "response.next_steps[1]",
+          "text": "Discuss 1\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-0"
+        },
+        {
+          "section": "Next steps",
+          "position": 3,
+          "kind": "option",
+          "source_path": "response.next_steps[2]",
+          "text": "Discuss 2\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-1"
+        },
+        {
+          "section": "Next steps",
+          "position": 4,
+          "kind": "option",
+          "source_path": "response.next_steps[3]",
+          "text": "Discuss 3\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-2"
+        },
+        {
+          "section": "Next steps",
+          "position": 5,
+          "kind": "option",
+          "source_path": "response.next_steps[4]",
+          "text": "Discuss 4\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-3"
+        },
+        {
+          "section": "Next steps",
+          "position": 6,
+          "kind": "option",
+          "source_path": "response.next_steps[5]",
+          "text": "Discuss 5\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-4"
+        },
+        {
+          "section": "Next steps",
+          "position": 7,
+          "kind": "option",
+          "source_path": "response.next_steps[6]",
+          "text": "Discuss 6\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-5"
+        },
+        {
+          "section": "Next steps",
+          "position": 8,
+          "kind": "option",
+          "source_path": "response.next_steps[7]",
+          "text": "Discuss 7\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-6"
+        },
+        {
+          "section": "Next steps",
+          "position": 9,
+          "kind": "option",
+          "source_path": "response.next_steps[8]",
+          "text": "Discuss 8\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-7"
+        },
+        {
+          "section": "Next steps",
+          "position": 10,
+          "kind": "option",
+          "source_path": "response.next_steps[9]",
+          "text": "Discuss 9\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-8"
+        },
+        {
+          "section": "Next steps",
+          "position": 11,
+          "kind": "option",
+          "source_path": "response.next_steps[10]",
+          "text": "Discuss 10\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-9"
+        },
+        {
+          "section": "Next steps",
+          "position": 12,
+          "kind": "option",
+          "source_path": "response.next_steps[11]",
+          "text": "Discuss 11\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-10"
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v9",
+        "response": {
+          "explanations": [
+            {
+              "text": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+              "basis_refs": []
+            }
+          ],
+          "questions": [],
+          "next_steps": []
+        }
+      },
+      "markdown": "[To answer your question]\n\n[1] The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+      "sha256": "1f161c8b5fafbf6a88338823a0c6db15c19d4e8ad28c37567b79c167656a6191",
+      "items": [
+        {
+          "section": "To answer your question",
+          "position": 1,
+          "kind": "explanation",
+          "source_path": "response.explanations[0]",
+          "text": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v9",
+        "response": {
+          "status": "Paused while the outcome definition is sought.",
+          "questions": [],
+          "next_steps": []
+        }
+      },
+      "markdown": "[What has been done]\n\nPaused while the outcome definition is sought.",
+      "sha256": "1343529b2b28b045003f3179964f6293658125e4af19e6f0c51596eebbddf50c",
+      "items": [
+        {
+          "section": "What has been done",
+          "position": null,
+          "kind": "summary",
+          "source_path": "response.status",
+          "text": "Paused while the outcome definition is sought.",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v10",
+        "response": {
+          "user_questions": [
+            {
+              "question_ref": "q-user",
+              "text": "What is known?",
+              "echo_question": true,
+              "answer": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+              "status": "pending",
+              "basis_refs": [
+                "source-user"
+              ],
+              "scope_ref": "scope-alpha"
+            }
+          ],
+          "explanations": [
+            {
+              "text": "💬 This body character is authored content.",
+              "basis_refs": [
+                "source-0"
+              ]
+            },
+            {
+              "text": "Explanation 2.",
+              "basis_refs": [
+                "source-1"
+              ]
+            },
+            {
+              "text": "Explanation 3.",
+              "basis_refs": [
+                "source-2"
+              ]
+            },
+            {
+              "text": "Explanation 4.",
+              "basis_refs": [
+                "source-3"
+              ]
+            },
+            {
+              "text": "Explanation 5.",
+              "basis_refs": [
+                "source-4"
+              ]
+            },
+            {
+              "text": "Explanation 6.",
+              "basis_refs": [
+                "source-5"
+              ]
+            },
+            {
+              "text": "Explanation 7.",
+              "basis_refs": [
+                "source-6"
+              ]
+            },
+            {
+              "text": "Explanation 8.",
+              "basis_refs": [
+                "source-7"
+              ]
+            },
+            {
+              "text": "Explanation 9.",
+              "basis_refs": [
+                "source-8"
+              ]
+            },
+            {
+              "text": "Explanation 10.",
+              "basis_refs": [
+                "source-9"
+              ]
+            }
+          ],
+          "findings": {
+            "summary": "The estimate remains inconclusive.",
+            "diagnostics": [
+              "Timing checked."
+            ],
+            "limitations": [
+              "Measurement meaning remains unknown."
+            ],
+            "work_refs": [
+              "review-alpha"
+            ]
+          },
+          "status": "Reviewed the preceding turn's supplied records.",
+          "questions": [
+            {
+              "question_ref": "q-consultant-0",
+              "text": "Question 1?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-1",
+              "text": "Question 2?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-2",
+              "text": "Question 3?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-3",
+              "text": "Question 4?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-4",
+              "text": "Question 5?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-5",
+              "text": "Question 6?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-6",
+              "text": "Question 7?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-7",
+              "text": "Question 8?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-8",
+              "text": "Question 9?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-9",
+              "text": "Question 10?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-10",
+              "text": "Question 11?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-11",
+              "text": "Question 12?",
+              "why": "Its answer may change the interpretation."
+            }
+          ],
+          "next_steps": [
+            {
+              "option_id": "scoped-option",
+              "label": "Describe the rows",
+              "actor": "consultant",
+              "scope": "Retain the known limits.",
+              "scope_ref": "scope-alpha",
+              "scope_file": "C:/synthetic/scopes/scope-alpha.md",
+              "proposal": {
+                "target": "Mean contrast.",
+                "population": "These synthetic rows.",
+                "evidence": "Supplied synthetic rows.",
+                "approach": "Descriptive contrast.",
+                "checks": [
+                  "Check timing and outcome definition."
+                ],
+                "outputs": "Qualified notes.",
+                "claim_boundary": "No causal effect is established."
+              },
+              "basis_refs": [
+                "source-user"
+              ]
+            },
+            {
+              "option_id": "discuss-0",
+              "label": "Discuss 1",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-1",
+              "label": "Discuss 2",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-2",
+              "label": "Discuss 3",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-3",
+              "label": "Discuss 4",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-4",
+              "label": "Discuss 5",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-5",
+              "label": "Discuss 6",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-6",
+              "label": "Discuss 7",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-7",
+              "label": "Discuss 8",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-8",
+              "label": "Discuss 9",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-9",
+              "label": "Discuss 10",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-10",
+              "label": "Discuss 11",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            }
+          ]
+        }
+      },
+      "markdown": "[To answer your question]\n\n[1] What is known?\n\nThe contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```\n\nMean contrast. These synthetic rows. No causal effect is established. Descriptive contrast. Evidence: Supplied synthetic rows. Checks: Check timing and outcome definition. Output: Qualified notes.\n\n[Full saved scope](<C:/synthetic/scopes/scope-alpha.md>)\n\n[2] 💬 This body character is authored content.\n\n[3] Explanation 2.\n\n[4] Explanation 3.\n\n[5] Explanation 4.\n\n[6] Explanation 5.\n\n[7] Explanation 6.\n\n[8] Explanation 7.\n\n[9] Explanation 8.\n\n[10] Explanation 9.\n\n[11] Explanation 10.\n\n[12] The estimate remains inconclusive.\n\nChecks: Timing checked.\n\nLimits: Measurement meaning remains unknown.\n\n[What has been done]\n\nReviewed the preceding turn's supplied records.\n\n[Questions for you]\n\n[1] Question 1?\n\nIts answer may change the interpretation.\n\n[2] Question 2?\n\nIts answer may change the interpretation.\n\n[3] Question 3?\n\nIts answer may change the interpretation.\n\n[4] Question 4?\n\nIts answer may change the interpretation.\n\n[5] Question 5?\n\nIts answer may change the interpretation.\n\n[6] Question 6?\n\nIts answer may change the interpretation.\n\n[7] Question 7?\n\nIts answer may change the interpretation.\n\n[8] Question 8?\n\nIts answer may change the interpretation.\n\n[9] Question 9?\n\nIts answer may change the interpretation.\n\n[10] Question 10?\n\nIts answer may change the interpretation.\n\n[11] Question 11?\n\nIts answer may change the interpretation.\n\n[12] Question 12?\n\nIts answer may change the interpretation.\n\n[Next steps]\n\n[1] Describe the rows\n\nRetain the known limits.\n\nUse the complete scope in [1] under [To answer your question].\n\n[2] Discuss 1\n\nExplain the remaining uncertainty.\n\n[3] Discuss 2\n\nExplain the remaining uncertainty.\n\n[4] Discuss 3\n\nExplain the remaining uncertainty.\n\n[5] Discuss 4\n\nExplain the remaining uncertainty.\n\n[6] Discuss 5\n\nExplain the remaining uncertainty.\n\n[7] Discuss 6\n\nExplain the remaining uncertainty.\n\n[8] Discuss 7\n\nExplain the remaining uncertainty.\n\n[9] Discuss 8\n\nExplain the remaining uncertainty.\n\n[10] Discuss 9\n\nExplain the remaining uncertainty.\n\n[11] Discuss 10\n\nExplain the remaining uncertainty.\n\n[12] Discuss 11\n\nExplain the remaining uncertainty.",
+      "sha256": "7840d4fbbb1cdb3f359cd255ca5d23a22c190067a5e9538569483368ab4e3992",
+      "items": [
+        {
+          "section": "To answer your question",
+          "position": 1,
+          "kind": "answer",
+          "source_path": "response.user_questions[0]",
+          "text": "What is known?\n\nThe contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```\n\nMean contrast. These synthetic rows. No causal effect is established. Descriptive contrast. Evidence: Supplied synthetic rows. Checks: Check timing and outcome definition. Output: Qualified notes.\n\n[Full saved scope](<C:/synthetic/scopes/scope-alpha.md>)",
+          "refs": [
+            "q-user",
+            "source-user",
+            "scope-alpha"
+          ],
+          "question_ref": "q-user",
+          "scope_ref": "scope-alpha"
+        },
+        {
+          "section": "To answer your question",
+          "position": 2,
+          "kind": "explanation",
+          "source_path": "response.explanations[0]",
+          "text": "💬 This body character is authored content.",
+          "refs": [
+            "source-0"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 3,
+          "kind": "explanation",
+          "source_path": "response.explanations[1]",
+          "text": "Explanation 2.",
+          "refs": [
+            "source-1"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 4,
+          "kind": "explanation",
+          "source_path": "response.explanations[2]",
+          "text": "Explanation 3.",
+          "refs": [
+            "source-2"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 5,
+          "kind": "explanation",
+          "source_path": "response.explanations[3]",
+          "text": "Explanation 4.",
+          "refs": [
+            "source-3"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 6,
+          "kind": "explanation",
+          "source_path": "response.explanations[4]",
+          "text": "Explanation 5.",
+          "refs": [
+            "source-4"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 7,
+          "kind": "explanation",
+          "source_path": "response.explanations[5]",
+          "text": "Explanation 6.",
+          "refs": [
+            "source-5"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 8,
+          "kind": "explanation",
+          "source_path": "response.explanations[6]",
+          "text": "Explanation 7.",
+          "refs": [
+            "source-6"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 9,
+          "kind": "explanation",
+          "source_path": "response.explanations[7]",
+          "text": "Explanation 8.",
+          "refs": [
+            "source-7"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 10,
+          "kind": "explanation",
+          "source_path": "response.explanations[8]",
+          "text": "Explanation 9.",
+          "refs": [
+            "source-8"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 11,
+          "kind": "explanation",
+          "source_path": "response.explanations[9]",
+          "text": "Explanation 10.",
+          "refs": [
+            "source-9"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 12,
+          "kind": "findings",
+          "source_path": "response.findings",
+          "text": "The estimate remains inconclusive.\n\nChecks: Timing checked.\n\nLimits: Measurement meaning remains unknown.",
+          "refs": [
+            "review-alpha"
+          ]
+        },
+        {
+          "section": "What has been done",
+          "position": null,
+          "kind": "summary",
+          "source_path": "response.status",
+          "text": "Reviewed the preceding turn's supplied records.",
+          "refs": []
+        },
+        {
+          "section": "Questions for you",
+          "position": 1,
+          "kind": "question",
+          "source_path": "response.questions[0]",
+          "text": "Question 1?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-0"
+          ],
+          "question_ref": "q-consultant-0"
+        },
+        {
+          "section": "Questions for you",
+          "position": 2,
+          "kind": "question",
+          "source_path": "response.questions[1]",
+          "text": "Question 2?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-1"
+          ],
+          "question_ref": "q-consultant-1"
+        },
+        {
+          "section": "Questions for you",
+          "position": 3,
+          "kind": "question",
+          "source_path": "response.questions[2]",
+          "text": "Question 3?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-2"
+          ],
+          "question_ref": "q-consultant-2"
+        },
+        {
+          "section": "Questions for you",
+          "position": 4,
+          "kind": "question",
+          "source_path": "response.questions[3]",
+          "text": "Question 4?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-3"
+          ],
+          "question_ref": "q-consultant-3"
+        },
+        {
+          "section": "Questions for you",
+          "position": 5,
+          "kind": "question",
+          "source_path": "response.questions[4]",
+          "text": "Question 5?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-4"
+          ],
+          "question_ref": "q-consultant-4"
+        },
+        {
+          "section": "Questions for you",
+          "position": 6,
+          "kind": "question",
+          "source_path": "response.questions[5]",
+          "text": "Question 6?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-5"
+          ],
+          "question_ref": "q-consultant-5"
+        },
+        {
+          "section": "Questions for you",
+          "position": 7,
+          "kind": "question",
+          "source_path": "response.questions[6]",
+          "text": "Question 7?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-6"
+          ],
+          "question_ref": "q-consultant-6"
+        },
+        {
+          "section": "Questions for you",
+          "position": 8,
+          "kind": "question",
+          "source_path": "response.questions[7]",
+          "text": "Question 8?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-7"
+          ],
+          "question_ref": "q-consultant-7"
+        },
+        {
+          "section": "Questions for you",
+          "position": 9,
+          "kind": "question",
+          "source_path": "response.questions[8]",
+          "text": "Question 9?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-8"
+          ],
+          "question_ref": "q-consultant-8"
+        },
+        {
+          "section": "Questions for you",
+          "position": 10,
+          "kind": "question",
+          "source_path": "response.questions[9]",
+          "text": "Question 10?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-9"
+          ],
+          "question_ref": "q-consultant-9"
+        },
+        {
+          "section": "Questions for you",
+          "position": 11,
+          "kind": "question",
+          "source_path": "response.questions[10]",
+          "text": "Question 11?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-10"
+          ],
+          "question_ref": "q-consultant-10"
+        },
+        {
+          "section": "Questions for you",
+          "position": 12,
+          "kind": "question",
+          "source_path": "response.questions[11]",
+          "text": "Question 12?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-11"
+          ],
+          "question_ref": "q-consultant-11"
+        },
+        {
+          "section": "Next steps",
+          "position": 1,
+          "kind": "option",
+          "source_path": "response.next_steps[0]",
+          "text": "Describe the rows\n\nRetain the known limits.\n\nUse the complete scope in [1] under [To answer your question].",
+          "refs": [
+            "scope-alpha",
+            "source-user"
+          ],
+          "option_id": "scoped-option",
+          "scope_ref": "scope-alpha"
+        },
+        {
+          "section": "Next steps",
+          "position": 2,
+          "kind": "option",
+          "source_path": "response.next_steps[1]",
+          "text": "Discuss 1\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-0"
+        },
+        {
+          "section": "Next steps",
+          "position": 3,
+          "kind": "option",
+          "source_path": "response.next_steps[2]",
+          "text": "Discuss 2\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-1"
+        },
+        {
+          "section": "Next steps",
+          "position": 4,
+          "kind": "option",
+          "source_path": "response.next_steps[3]",
+          "text": "Discuss 3\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-2"
+        },
+        {
+          "section": "Next steps",
+          "position": 5,
+          "kind": "option",
+          "source_path": "response.next_steps[4]",
+          "text": "Discuss 4\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-3"
+        },
+        {
+          "section": "Next steps",
+          "position": 6,
+          "kind": "option",
+          "source_path": "response.next_steps[5]",
+          "text": "Discuss 5\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-4"
+        },
+        {
+          "section": "Next steps",
+          "position": 7,
+          "kind": "option",
+          "source_path": "response.next_steps[6]",
+          "text": "Discuss 6\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-5"
+        },
+        {
+          "section": "Next steps",
+          "position": 8,
+          "kind": "option",
+          "source_path": "response.next_steps[7]",
+          "text": "Discuss 7\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-6"
+        },
+        {
+          "section": "Next steps",
+          "position": 9,
+          "kind": "option",
+          "source_path": "response.next_steps[8]",
+          "text": "Discuss 8\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-7"
+        },
+        {
+          "section": "Next steps",
+          "position": 10,
+          "kind": "option",
+          "source_path": "response.next_steps[9]",
+          "text": "Discuss 9\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-8"
+        },
+        {
+          "section": "Next steps",
+          "position": 11,
+          "kind": "option",
+          "source_path": "response.next_steps[10]",
+          "text": "Discuss 10\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-9"
+        },
+        {
+          "section": "Next steps",
+          "position": 12,
+          "kind": "option",
+          "source_path": "response.next_steps[11]",
+          "text": "Discuss 11\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-10"
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v10",
+        "response": {
+          "explanations": [
+            {
+              "text": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+              "basis_refs": []
+            }
+          ],
+          "questions": [],
+          "next_steps": []
+        }
+      },
+      "markdown": "[To answer your question]\n\n[1] The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+      "sha256": "1f161c8b5fafbf6a88338823a0c6db15c19d4e8ad28c37567b79c167656a6191",
+      "items": [
+        {
+          "section": "To answer your question",
+          "position": 1,
+          "kind": "explanation",
+          "source_path": "response.explanations[0]",
+          "text": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v10",
+        "response": {
+          "status": "Paused while the outcome definition is sought.",
+          "questions": [],
+          "next_steps": []
+        }
+      },
+      "markdown": "[What has been done]\n\nPaused while the outcome definition is sought.",
+      "sha256": "1343529b2b28b045003f3179964f6293658125e4af19e6f0c51596eebbddf50c",
+      "items": [
+        {
+          "section": "What has been done",
+          "position": null,
+          "kind": "summary",
+          "source_path": "response.status",
+          "text": "Paused while the outcome definition is sought.",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v11",
+        "response": {
+          "user_questions": [
+            {
+              "question_ref": "q-user",
+              "text": "What is known?",
+              "echo_question": true,
+              "answer": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+              "status": "pending",
+              "basis_refs": [
+                "source-user"
+              ],
+              "scope_ref": "scope-alpha"
+            }
+          ],
+          "explanations": [
+            {
+              "text": "💬 This body character is authored content.",
+              "basis_refs": [
+                "source-0"
+              ]
+            },
+            {
+              "text": "Explanation 2.",
+              "basis_refs": [
+                "source-1"
+              ]
+            },
+            {
+              "text": "Explanation 3.",
+              "basis_refs": [
+                "source-2"
+              ]
+            },
+            {
+              "text": "Explanation 4.",
+              "basis_refs": [
+                "source-3"
+              ]
+            },
+            {
+              "text": "Explanation 5.",
+              "basis_refs": [
+                "source-4"
+              ]
+            },
+            {
+              "text": "Explanation 6.",
+              "basis_refs": [
+                "source-5"
+              ]
+            },
+            {
+              "text": "Explanation 7.",
+              "basis_refs": [
+                "source-6"
+              ]
+            },
+            {
+              "text": "Explanation 8.",
+              "basis_refs": [
+                "source-7"
+              ]
+            },
+            {
+              "text": "Explanation 9.",
+              "basis_refs": [
+                "source-8"
+              ]
+            },
+            {
+              "text": "Explanation 10.",
+              "basis_refs": [
+                "source-9"
+              ]
+            }
+          ],
+          "findings": {
+            "summary": "The estimate remains inconclusive.",
+            "diagnostics": [
+              "Timing checked."
+            ],
+            "limitations": [
+              "Measurement meaning remains unknown."
+            ],
+            "work_refs": [
+              "review-alpha"
+            ]
+          },
+          "status": "Reviewed the preceding turn's supplied records.",
+          "questions": [
+            {
+              "question_ref": "q-consultant-0",
+              "text": "Question 1?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-1",
+              "text": "Question 2?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-2",
+              "text": "Question 3?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-3",
+              "text": "Question 4?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-4",
+              "text": "Question 5?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-5",
+              "text": "Question 6?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-6",
+              "text": "Question 7?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-7",
+              "text": "Question 8?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-8",
+              "text": "Question 9?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-9",
+              "text": "Question 10?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-10",
+              "text": "Question 11?",
+              "why": "Its answer may change the interpretation."
+            },
+            {
+              "question_ref": "q-consultant-11",
+              "text": "Question 12?",
+              "why": "Its answer may change the interpretation."
+            }
+          ],
+          "next_steps": [
+            {
+              "option_id": "scoped-option",
+              "label": "Describe the rows",
+              "actor": "consultant",
+              "scope": "Retain the known limits.",
+              "scope_ref": "scope-alpha",
+              "scope_file": "C:/synthetic/scopes/scope-alpha.md",
+              "proposal": {
+                "target": "Mean contrast.",
+                "population": "These synthetic rows.",
+                "evidence": "Supplied synthetic rows.",
+                "approach": "Descriptive contrast.",
+                "checks": [
+                  "Check timing and outcome definition."
+                ],
+                "outputs": "Qualified notes.",
+                "claim_boundary": "No causal effect is established."
+              },
+              "basis_refs": [
+                "source-user"
+              ]
+            },
+            {
+              "option_id": "discuss-0",
+              "label": "Discuss 1",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-1",
+              "label": "Discuss 2",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-2",
+              "label": "Discuss 3",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-3",
+              "label": "Discuss 4",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-4",
+              "label": "Discuss 5",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-5",
+              "label": "Discuss 6",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-6",
+              "label": "Discuss 7",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-7",
+              "label": "Discuss 8",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-8",
+              "label": "Discuss 9",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-9",
+              "label": "Discuss 10",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            },
+            {
+              "option_id": "discuss-10",
+              "label": "Discuss 11",
+              "actor": "consultant",
+              "scope": "Explain the remaining uncertainty.",
+              "basis_refs": []
+            }
+          ]
+        }
+      },
+      "markdown": "[To answer your question]\n\n[A1] What is known?\n\nThe contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```\n\nMean contrast. These synthetic rows. No causal effect is established. Descriptive contrast. Evidence: Supplied synthetic rows. Checks: Check timing and outcome definition. Output: Qualified notes.\n\n[Full saved scope](<C:/synthetic/scopes/scope-alpha.md>)\n\n[A2] 💬 This body character is authored content.\n\n[A3] Explanation 2.\n\n[A4] Explanation 3.\n\n[A5] Explanation 4.\n\n[A6] Explanation 5.\n\n[A7] Explanation 6.\n\n[A8] Explanation 7.\n\n[A9] Explanation 8.\n\n[A10] Explanation 9.\n\n[A11] Explanation 10.\n\n[A12] The estimate remains inconclusive.\n\nChecks: Timing checked.\n\nLimits: Measurement meaning remains unknown.\n\n[What has been done]\n\nReviewed the preceding turn's supplied records.\n\n[Questions for you]\n\n[Q1] Question 1?\n\nIts answer may change the interpretation.\n\n[Q2] Question 2?\n\nIts answer may change the interpretation.\n\n[Q3] Question 3?\n\nIts answer may change the interpretation.\n\n[Q4] Question 4?\n\nIts answer may change the interpretation.\n\n[Q5] Question 5?\n\nIts answer may change the interpretation.\n\n[Q6] Question 6?\n\nIts answer may change the interpretation.\n\n[Q7] Question 7?\n\nIts answer may change the interpretation.\n\n[Q8] Question 8?\n\nIts answer may change the interpretation.\n\n[Q9] Question 9?\n\nIts answer may change the interpretation.\n\n[Q10] Question 10?\n\nIts answer may change the interpretation.\n\n[Q11] Question 11?\n\nIts answer may change the interpretation.\n\n[Q12] Question 12?\n\nIts answer may change the interpretation.\n\n[Next steps]\n\n[N1] Describe the rows\n\nRetain the known limits.\n\nUse the complete scope in [A1] under [To answer your question].\n\n[N2] Discuss 1\n\nExplain the remaining uncertainty.\n\n[N3] Discuss 2\n\nExplain the remaining uncertainty.\n\n[N4] Discuss 3\n\nExplain the remaining uncertainty.\n\n[N5] Discuss 4\n\nExplain the remaining uncertainty.\n\n[N6] Discuss 5\n\nExplain the remaining uncertainty.\n\n[N7] Discuss 6\n\nExplain the remaining uncertainty.\n\n[N8] Discuss 7\n\nExplain the remaining uncertainty.\n\n[N9] Discuss 8\n\nExplain the remaining uncertainty.\n\n[N10] Discuss 9\n\nExplain the remaining uncertainty.\n\n[N11] Discuss 10\n\nExplain the remaining uncertainty.\n\n[N12] Discuss 11\n\nExplain the remaining uncertainty.",
+      "sha256": "be7f5c9d67105ae3c97351742b3dd58a1ab31b75e5bc5bf7a29927058684b0a8",
+      "items": [
+        {
+          "section": "To answer your question",
+          "position": 1,
+          "display_label": "A1",
+          "kind": "answer",
+          "source_path": "response.user_questions[0]",
+          "text": "What is known?\n\nThe contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```\n\nMean contrast. These synthetic rows. No causal effect is established. Descriptive contrast. Evidence: Supplied synthetic rows. Checks: Check timing and outcome definition. Output: Qualified notes.\n\n[Full saved scope](<C:/synthetic/scopes/scope-alpha.md>)",
+          "refs": [
+            "q-user",
+            "source-user",
+            "scope-alpha"
+          ],
+          "question_ref": "q-user",
+          "scope_ref": "scope-alpha"
+        },
+        {
+          "section": "To answer your question",
+          "position": 2,
+          "display_label": "A2",
+          "kind": "explanation",
+          "source_path": "response.explanations[0]",
+          "text": "💬 This body character is authored content.",
+          "refs": [
+            "source-0"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 3,
+          "display_label": "A3",
+          "kind": "explanation",
+          "source_path": "response.explanations[1]",
+          "text": "Explanation 2.",
+          "refs": [
+            "source-1"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 4,
+          "display_label": "A4",
+          "kind": "explanation",
+          "source_path": "response.explanations[2]",
+          "text": "Explanation 3.",
+          "refs": [
+            "source-2"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 5,
+          "display_label": "A5",
+          "kind": "explanation",
+          "source_path": "response.explanations[3]",
+          "text": "Explanation 4.",
+          "refs": [
+            "source-3"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 6,
+          "display_label": "A6",
+          "kind": "explanation",
+          "source_path": "response.explanations[4]",
+          "text": "Explanation 5.",
+          "refs": [
+            "source-4"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 7,
+          "display_label": "A7",
+          "kind": "explanation",
+          "source_path": "response.explanations[5]",
+          "text": "Explanation 6.",
+          "refs": [
+            "source-5"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 8,
+          "display_label": "A8",
+          "kind": "explanation",
+          "source_path": "response.explanations[6]",
+          "text": "Explanation 7.",
+          "refs": [
+            "source-6"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 9,
+          "display_label": "A9",
+          "kind": "explanation",
+          "source_path": "response.explanations[7]",
+          "text": "Explanation 8.",
+          "refs": [
+            "source-7"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 10,
+          "display_label": "A10",
+          "kind": "explanation",
+          "source_path": "response.explanations[8]",
+          "text": "Explanation 9.",
+          "refs": [
+            "source-8"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 11,
+          "display_label": "A11",
+          "kind": "explanation",
+          "source_path": "response.explanations[9]",
+          "text": "Explanation 10.",
+          "refs": [
+            "source-9"
+          ]
+        },
+        {
+          "section": "To answer your question",
+          "position": 12,
+          "display_label": "A12",
+          "kind": "findings",
+          "source_path": "response.findings",
+          "text": "The estimate remains inconclusive.\n\nChecks: Timing checked.\n\nLimits: Measurement meaning remains unknown.",
+          "refs": [
+            "review-alpha"
+          ]
+        },
+        {
+          "section": "What has been done",
+          "position": null,
+          "display_label": null,
+          "kind": "summary",
+          "source_path": "response.status",
+          "text": "Reviewed the preceding turn's supplied records.",
+          "refs": []
+        },
+        {
+          "section": "Questions for you",
+          "position": 1,
+          "display_label": "Q1",
+          "kind": "question",
+          "source_path": "response.questions[0]",
+          "text": "Question 1?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-0"
+          ],
+          "question_ref": "q-consultant-0"
+        },
+        {
+          "section": "Questions for you",
+          "position": 2,
+          "display_label": "Q2",
+          "kind": "question",
+          "source_path": "response.questions[1]",
+          "text": "Question 2?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-1"
+          ],
+          "question_ref": "q-consultant-1"
+        },
+        {
+          "section": "Questions for you",
+          "position": 3,
+          "display_label": "Q3",
+          "kind": "question",
+          "source_path": "response.questions[2]",
+          "text": "Question 3?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-2"
+          ],
+          "question_ref": "q-consultant-2"
+        },
+        {
+          "section": "Questions for you",
+          "position": 4,
+          "display_label": "Q4",
+          "kind": "question",
+          "source_path": "response.questions[3]",
+          "text": "Question 4?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-3"
+          ],
+          "question_ref": "q-consultant-3"
+        },
+        {
+          "section": "Questions for you",
+          "position": 5,
+          "display_label": "Q5",
+          "kind": "question",
+          "source_path": "response.questions[4]",
+          "text": "Question 5?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-4"
+          ],
+          "question_ref": "q-consultant-4"
+        },
+        {
+          "section": "Questions for you",
+          "position": 6,
+          "display_label": "Q6",
+          "kind": "question",
+          "source_path": "response.questions[5]",
+          "text": "Question 6?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-5"
+          ],
+          "question_ref": "q-consultant-5"
+        },
+        {
+          "section": "Questions for you",
+          "position": 7,
+          "display_label": "Q7",
+          "kind": "question",
+          "source_path": "response.questions[6]",
+          "text": "Question 7?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-6"
+          ],
+          "question_ref": "q-consultant-6"
+        },
+        {
+          "section": "Questions for you",
+          "position": 8,
+          "display_label": "Q8",
+          "kind": "question",
+          "source_path": "response.questions[7]",
+          "text": "Question 8?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-7"
+          ],
+          "question_ref": "q-consultant-7"
+        },
+        {
+          "section": "Questions for you",
+          "position": 9,
+          "display_label": "Q9",
+          "kind": "question",
+          "source_path": "response.questions[8]",
+          "text": "Question 9?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-8"
+          ],
+          "question_ref": "q-consultant-8"
+        },
+        {
+          "section": "Questions for you",
+          "position": 10,
+          "display_label": "Q10",
+          "kind": "question",
+          "source_path": "response.questions[9]",
+          "text": "Question 10?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-9"
+          ],
+          "question_ref": "q-consultant-9"
+        },
+        {
+          "section": "Questions for you",
+          "position": 11,
+          "display_label": "Q11",
+          "kind": "question",
+          "source_path": "response.questions[10]",
+          "text": "Question 11?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-10"
+          ],
+          "question_ref": "q-consultant-10"
+        },
+        {
+          "section": "Questions for you",
+          "position": 12,
+          "display_label": "Q12",
+          "kind": "question",
+          "source_path": "response.questions[11]",
+          "text": "Question 12?\n\nIts answer may change the interpretation.",
+          "refs": [
+            "q-consultant-11"
+          ],
+          "question_ref": "q-consultant-11"
+        },
+        {
+          "section": "Next steps",
+          "position": 1,
+          "display_label": "N1",
+          "kind": "option",
+          "source_path": "response.next_steps[0]",
+          "text": "Describe the rows\n\nRetain the known limits.\n\nUse the complete scope in [A1] under [To answer your question].",
+          "refs": [
+            "scope-alpha",
+            "source-user"
+          ],
+          "option_id": "scoped-option",
+          "scope_ref": "scope-alpha"
+        },
+        {
+          "section": "Next steps",
+          "position": 2,
+          "display_label": "N2",
+          "kind": "option",
+          "source_path": "response.next_steps[1]",
+          "text": "Discuss 1\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-0"
+        },
+        {
+          "section": "Next steps",
+          "position": 3,
+          "display_label": "N3",
+          "kind": "option",
+          "source_path": "response.next_steps[2]",
+          "text": "Discuss 2\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-1"
+        },
+        {
+          "section": "Next steps",
+          "position": 4,
+          "display_label": "N4",
+          "kind": "option",
+          "source_path": "response.next_steps[3]",
+          "text": "Discuss 3\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-2"
+        },
+        {
+          "section": "Next steps",
+          "position": 5,
+          "display_label": "N5",
+          "kind": "option",
+          "source_path": "response.next_steps[4]",
+          "text": "Discuss 4\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-3"
+        },
+        {
+          "section": "Next steps",
+          "position": 6,
+          "display_label": "N6",
+          "kind": "option",
+          "source_path": "response.next_steps[5]",
+          "text": "Discuss 5\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-4"
+        },
+        {
+          "section": "Next steps",
+          "position": 7,
+          "display_label": "N7",
+          "kind": "option",
+          "source_path": "response.next_steps[6]",
+          "text": "Discuss 6\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-5"
+        },
+        {
+          "section": "Next steps",
+          "position": 8,
+          "display_label": "N8",
+          "kind": "option",
+          "source_path": "response.next_steps[7]",
+          "text": "Discuss 7\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-6"
+        },
+        {
+          "section": "Next steps",
+          "position": 9,
+          "display_label": "N9",
+          "kind": "option",
+          "source_path": "response.next_steps[8]",
+          "text": "Discuss 8\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-7"
+        },
+        {
+          "section": "Next steps",
+          "position": 10,
+          "display_label": "N10",
+          "kind": "option",
+          "source_path": "response.next_steps[9]",
+          "text": "Discuss 9\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-8"
+        },
+        {
+          "section": "Next steps",
+          "position": 11,
+          "display_label": "N11",
+          "kind": "option",
+          "source_path": "response.next_steps[10]",
+          "text": "Discuss 10\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-9"
+        },
+        {
+          "section": "Next steps",
+          "position": 12,
+          "display_label": "N12",
+          "kind": "option",
+          "source_path": "response.next_steps[11]",
+          "text": "Discuss 11\n\nExplain the remaining uncertainty.",
+          "refs": [],
+          "option_id": "discuss-10"
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v11",
+        "response": {
+          "explanations": [
+            {
+              "text": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+              "basis_refs": []
+            }
+          ],
+          "questions": [],
+          "next_steps": []
+        }
+      },
+      "markdown": "[To answer your question]\n\n[A1] The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+      "sha256": "4d48821bba51b8fb8749236df7d45b3681a3782b21e3a16844e23456a2172298",
+      "items": [
+        {
+          "section": "To answer your question",
+          "position": 1,
+          "display_label": "A1",
+          "kind": "explanation",
+          "source_path": "response.explanations[0]",
+          "text": "The contrast remains descriptive; outcome meaning is unknown. See [the study](<https://example.invalid/study>) and citation [12].\n\n$$\n- x + y = 0\n$$\n\n```text\n[Q1] ❓ literal code\n[Next steps]\n```",
+          "refs": []
+        }
+      ]
+    },
+    {
+      "exchange": {
+        "renderer": "lead-markdown-v11",
+        "response": {
+          "status": "Paused while the outcome definition is sought.",
+          "questions": [],
+          "next_steps": []
+        }
+      },
+      "markdown": "[What has been done]\n\nPaused while the outcome definition is sought.",
+      "sha256": "1343529b2b28b045003f3179964f6293658125e4af19e6f0c51596eebbddf50c",
+      "items": [
+        {
+          "section": "What has been done",
+          "position": null,
+          "display_label": null,
+          "kind": "summary",
+          "source_path": "response.status",
+          "text": "Paused while the outcome definition is sought.",
+          "refs": []
+        }
+      ]
+    }
+  ]
+}

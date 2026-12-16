@@ -5,6 +5,13 @@
 const V9 = "lead-markdown-v9";
 const V10 = "lead-markdown-v10";
 const V11 = "lead-markdown-v11";
+const V12 = "lead-markdown-v12";
+const V13 = "lead-markdown-v13";
+const V14 = "lead-markdown-v14";
+const diamondHeadings = renderer => renderer === V13 || renderer === V14;
+const isLabeledRenderer = renderer => renderer === V11 || renderer === V12 || diamondHeadings(renderer);
+const isFourSectionRenderer = renderer => renderer === V9 || renderer === V10 || isLabeledRenderer(renderer);
+const ITEM_MARKERS = Object.freeze({ answer: "💬", explanation: "💬", findings: "💬", question: "❓", option: "➡️" });
 const paragraphs = values => values.filter(Boolean).join("\n\n");
 const prose = values => values.filter(Boolean).map(value => /[.!?]$/.test(value.trimEnd()) ? value : value + ".").join(" ");
 function findingsText(findings) {
@@ -29,7 +36,7 @@ function optionText(option, scopeAnswer) {
 }
 function responseItems(exchange) {
   const { response, renderer } = exchange;
-  const v11 = renderer === V11, visibleScopeAnswers = renderer === V10 || v11;
+  const labeled = isLabeledRenderer(renderer), visibleScopeAnswers = renderer === V10 || labeled;
   const v9 = renderer === V9 || visibleScopeAnswers, v8 = renderer === "lead-markdown-v8";
   // Before sectioned output, semantic references still identify the saved
   // content, but only numbered questions/options had public item positions.
@@ -39,9 +46,14 @@ function responseItems(exchange) {
     const position = numbered ? (counts.get(section) || 0) + 1 : null;
     if (numbered) counts.set(section, position);
     const prefix = { answer: "A", explanation: "A", findings: "A", question: "Q", option: "N" }[kind];
-    items.push({ section, position, ...(v11 ? { display_label: position === null ? null : prefix + position } : {}),
+    items.push({ section, position, ...(labeled ? { display_label: position === null ? null : prefix + position } : {}),
       kind, source_path, text, refs: [...new Set(refs)], ...identity });
   }
+  const workSection = v9 || v8 ? "What has been done" : conversational ? null : "Status";
+  function summary() {
+    if (response.status) add(workSection, "summary", "response.status", response.status, [], {}, v8);
+  }
+  if (renderer === V14) summary();
   const answerSection = v9 ? "To answer your question" : v8 ? "Answers to your questions" : conversational ? null : "Your Questions";
   for (const [index, answer] of (response.user_questions || []).entries()) {
     const scopeOption = visibleScopeAnswers && answer.scope_ref && response.next_steps.find(option => option.scope_ref === answer.scope_ref);
@@ -55,8 +67,7 @@ function responseItems(exchange) {
     add(answerSection, "explanation", `response.explanations[${index}]`, explanation.text, explanation.basis_refs || []);
   }
   if (v9 && response.findings) add(answerSection, "findings", "response.findings", findingsText(response.findings), response.findings.work_refs || []);
-  const workSection = v9 || v8 ? "What has been done" : conversational ? null : "Status";
-  if (response.status) add(workSection, "summary", "response.status", response.status, [], {}, v8);
+  if (renderer !== V14) summary();
   if (!v9 && response.findings) add(workSection, "findings", "response.findings", findingsText(response.findings), response.findings.work_refs || [], {}, v8);
   const questionSection = v9 || v8 ? "Questions for you" : conversational ? null : ["lead-markdown-v1", "lead-markdown-v2"].includes(renderer) ? "Questions" : "I want to know";
   for (const [index, question] of response.questions.entries()) {
@@ -79,9 +90,14 @@ function renderV9Exchange(exchange) {
       section = { label: item.section, items: [] };
       sections.push(section);
     }
-    section.items.push(item.position === null ? item.text : `[${item.display_label ?? item.position}] ${item.text}`);
+    const marker = exchange.renderer === V12 || diamondHeadings(exchange.renderer) ? ITEM_MARKERS[item.kind] + " " : "";
+    section.items.push(item.position === null ? item.text : `[${item.display_label ?? item.position}] ${marker}${item.text}`);
   }
-  return sections.map(section => `[${section.label}]\n\n` + section.items.join("\n\n")).join("\n\n");
+  return sections.map(section => {
+    const title = `[${section.label}]`;
+    const heading = diamondHeadings(exchange.renderer) ? `🔶 **${title}**` : title;
+    return [heading, ...section.items].join("\n\n");
+  }).join("\n\n");
 }
 
 // Count whitespace-delimited visible tokens. Keep code and math opaque when
@@ -96,7 +112,7 @@ function closing(value, start, open, close) {
   }
   return -1;
 }
-function inlineVisible(value) {
+function inlineVisible(value, includeImages = true) {
   let result = "";
   for (let index = 0; index < value.length;) {
     const rest = value.slice(index);
@@ -112,7 +128,11 @@ function inlineVisible(value) {
       const end = closing(value, start, "[", "]");
       if (end >= 0 && ["(", "["].includes(value[end + 1])) {
         const open = value[end + 1], destinationEnd = closing(value, end + 1, open, open === "(" ? ")" : "]");
-        if (destinationEnd >= 0) { result += inlineVisible(value.slice(start + 1, end)); index = destinationEnd + 1; continue; }
+        if (destinationEnd >= 0) {
+          if (!image || includeImages) result += inlineVisible(value.slice(start + 1, end), includeImages);
+          index = destinationEnd + 1;
+          continue;
+        }
       }
     }
     result += value[index++];
@@ -152,13 +172,24 @@ function authoredStructure(value, renderer) {
     if (trimmed.startsWith("\\[") && !trimmed.slice(2).includes("\\]")) { math = "\\]"; continue; }
     // Four-space indentation is an authored code block, not generated nesting.
     if (/^(?: {4}|\t)/.test(line)) continue;
+    const headingLine = diamondHeadings(renderer) ? line.replace(/^ {0,3}🔶 \*\*(\[[^\]]+\])\*\*\s*$/, "$1") : line;
     const kind = /^ {0,3}(?:[-*+]\s+|\d+[.)]\s+|(?:>\s*)+(?:[-*+]\s+|\d+[.)]\s+))/.test(line) ? "list"
-      : /^ {0,3}(?:#{1,6}\s+|\[(?:To answer your question|What has been done|Questions for you|Next steps|Answers to your questions|Status|Questions|Next Steps|Your Questions|I want to know|Decide Next Steps)\]\s*$)/i.test(line) ? "heading"
-      : (/^ {0,3}\[\d+\]\s+\S/.test(line) || renderer === V11 && /^ {0,3}\[(?:A|Q|N)\d+\]\s+\S/.test(line)) ? "item"
+      : /^ {0,3}(?:#{1,6}\s+|\[(?:To answer your question|What has been done|Questions for you|Next steps|Answers to your questions|Status|Questions|Next Steps|Your Questions|I want to know|Decide Next Steps)\]\s*$)/i.test(headingLine) ? "heading"
+      : (/^ {0,3}\[\d+\]\s+\S/.test(line) || isLabeledRenderer(renderer) && /^ {0,3}\[(?:A|Q|N)\d+\]\s+\S/.test(line)) ? "item"
       : /^ {0,3}<\/?(?:ul|ol|li|h[1-6])\b/i.test(line) ? "list_or_heading" : null;
     if (kind) issues.push({ line: index + 1, marker: kind });
   }
   return issues;
 }
+// The opening is prose. Soft line wraps are fine, extra blocks and item prefixes are not.
+function plainSummary(value) {
+  const lines = value.replace(/\r\n?/g, "\n");
+  const prose = lines.replace(/<!--[\s\S]*?-->|<\/?[a-z][^>]*>|&(?:nbsp|#160|#xa0);/gi, "")
+    .replace(/^ {0,3}\[[^\]]+\]:\s*\S+.*$/gm, "").replace(/!\[[^\]]*\](?![([])/g, "");
+  if (!/[\p{L}\p{N}]/u.test(inlineVisible(prose, false))) return false;
+  if (/\n\s*\n|<\/?p(?:\s|>)|^(?: {4}|\t| *(?:[>•]|```|~~~|(?:=+|-+|\*{3,}|_{3,})\s*$))/mi.test(lines)) return false;
+  return !/^ *[*_]{0,2}(?:🔶|💬|❓|➡|\[(?:[AQN]?\d+|What has been done|To answer your question|Questions for you|Next steps)\])/miu.test(prose);
+}
 module.exports = { responseItems, renderV9Exchange, renderV10Exchange: renderV9Exchange, renderV11Exchange: renderV9Exchange,
-  visibleWords, authoredStructure };
+  renderV12Exchange: renderV9Exchange, renderV13Exchange: renderV9Exchange, renderV14Exchange: renderV9Exchange,
+  isLabeledRenderer, isFourSectionRenderer, visibleWords, authoredStructure, plainSummary };

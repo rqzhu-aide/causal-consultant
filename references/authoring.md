@@ -14,14 +14,10 @@ regenerates project, brief and index.
 
 ## Who submits, and when
 
-| Point | Semantic author | Submission |
-|---|---|---|
-| Incoming message, before consequential interpretation | Helper | `user_message`: original words and source |
-| Before dependent work | Helper | `knowledge`, `decision` or `interpretation`, naming `user_message` |
-| End of the selected specialist review | Named review commit owner | One `review` and any adopted changes |
-| Reconciliation and closeout | Lead | Adopted `updates`, source bindings or selection changes with the appropriate save; then `reply_prepared` |
-| Next resume, before dependent interpretation | Helper | `reply_recorded`, read from the previous actual assistant message |
-| Substantial saved work | Selected worker through utility | Managed run operations |
+Use the [ownership and save points](memory.md#ownership-and-save-points).
+Retain original user words before interpretation, and the actual preceding reply
+before interpreting a dependent choice. Neither a draft nor a paraphrase replaces
+the original source.
 
 Helper and Lead are responsibilities, not mandatory separate agents. A delegated
 worker returns its assessment and proposed updates. The handoff names one commit
@@ -39,6 +35,10 @@ prepared reply or run start uses its entry ID directly.
 Use `entity: "q1"` for an existing entity. Read its current body first and keep
 still-valid sources, qualifications and remainders. This replaces that entity's
 definition, not its collection. Do not resubmit the whole project inventory.
+Focused `current_definitions` returns complete saved authoring updates, not patches
+or suggested revisions. Preserve their valid qualifications when making a justified
+change; older saved definitions may need current required fields, such as category,
+before a changed submission. See [memory reading](memory.md#reading).
 
 Omit `entity` only for a new record. Optional `as: "allocation"` is a
 request-local alias: `@allocation` can be used in semantic reference fields in
@@ -103,7 +103,11 @@ Lead's next `reply_prepared` uses `responds_to: "e2"` and the
 `next_action` says what happens now. Acceptance can coexist with `lead_only`
 or `wait`; permission does not itself select immediate execution.
 A specialist direction includes an assignment; protected work also names its
-`scope_ref` and `decision`. Work and closeout identify committed handling with
+`scope_ref` and `decision`. When that explicit `scope_ref` names a committed scope,
+the whole assignment may be omitted and copied from it. A review may omit its
+assignment only when its exact `responds_to` entries directly select one distinct
+complete specialist assignment. No latest-work guess or merge is made; explicit
+partial or conflicting assignments are not repaired. Work and closeout identify committed handling with
 `responds_to`.
 
 Lead owns `selection: {knowledge_refs, work_refs}` for continuation relevance,
@@ -117,22 +121,21 @@ work independently. No agent writes brief prose.
 the current target decision. Bare bindings follow revisions; exact bindings stay
 historical. Revise the canonical record when its meaning changes.
 
+For a scope or review's field shapes, use optional operation-specific help:
+`help submit --op scope --action analysis`, `--action report`, or
+`help submit --op review`. Relative source paths resolve from the case root;
+absolute source inputs remain supported. The examples supply no scientific choice
+or permission. Genuine exact delivery can use the optional
+[capture mapping shorthand](delivery.md#optional-host-capture); ordinary manual
+actual-message recording remains available.
+
 ## Receipts and recovery
 
 A journal receipt returns `entry_ref`, the committed operation, and
-`state_token`, the current head. Exact retry returns the original entry even
-after later history. Read current context before new semantic work.
-Do not change `at` to retry a committed request.
-
-Identical definitions keep their version. A pure knowledge no-op creates no
-entry or durable retry receipt. If the head later changes, reread before
-resubmitting it. A meaningful handling, decision or direction save remains
-an event even when entity definitions are unchanged.
-
-Keep exact requests in the case's `scratch/`. After uncertain append, inspect
-history before retrying. After committed history but failed exports, use
-`recover`; do not repeat the intake or completed work. See [memory](memory.md)
-and [runs](runs.md).
+`state_token`, the current head. Use [memory recovery](memory.md#recovery) for
+exact retry, stale writes, no-ops and failed exports; use [runs](runs.md) for
+artifact recovery. Keep an exact request for an uncertain retry. Request files
+in the case's `scratch/` are convenient, not required; `--input -` accepts stdin.
 
 v8 uses `compact-v2` by default. v7 retains `legacy` and `compact-v1`.
 The output format does not change saved responses or provide host capture.

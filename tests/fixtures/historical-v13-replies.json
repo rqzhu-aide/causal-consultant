@@ -1,0 +1,129 @@
+{
+  "source_sha256": {
+    "scripts/lib/response-layout.cjs": "9b760862c41bfadf3ebf9dd9277015b333110c3bdfb81cbf96b4078667e694cd",
+    "scripts/lib/writing.cjs": "8340a5c1ca7cbf924bd870567645b27878f4ff1c0482c87ae0fc6f50ae9e005e",
+    "scripts/lib/v8/workflow.cjs": "dbf52599bc76c6a6258f8f7431a4eaf40f6d5911b641e5fe28d3e3db982c79ec",
+    "scripts/lib/v8/store.cjs": "726c84c03469805cf232151a6afeac7adc8cca1e0662418c9e38c849dd0f3054"
+  },
+  "cases": [
+    {
+      "renderer": "lead-markdown-v11",
+      "journal": "{\"_meta\":{\"integrity_hash\":\"c9a67b95f441b061f1f03a01a2663048b1b9b7e62ce19dca2bc73dc7a338f023\",\"request_hash\":\"3a63ed5b99285d079aa0fa710b266d16d8ac3becc6c1c1568fd84a13fdb6b572\"},\"case\":\"response-markers\",\"created_at\":\"2026-12-10T15:28:24.809Z\",\"format\":\"consultation-journal-v8\"}\n{\"_meta\":{\"integrity_hash\":\"5063301b36bbbc825f9e62e3b25845b15ecbdc70f5c85339ceb1b61e4ddf1cb0\",\"previous_hash\":\"c9a67b95f441b061f1f03a01a2663048b1b9b7e62ce19dca2bc73dc7a338f023\",\"request_hash\":\"4b3b437fdca5d83cc84756b9a7535b733dc7375652192bf5561c468468db98b7\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"Describe the available scope. Timing was 2024; I do not know the outcome definition.\"},\"id\":\"e1\",\"recorded_at\":\"2026-12-10T15:28:24.890Z\",\"type\":\"user_message\"}\n{\"_meta\":{\"integrity_hash\":\"960c803b2efb58d32ddc4de27e8a0f2bad7be8c0280902c65a353a869447cc1e\",\"previous_hash\":\"5063301b36bbbc825f9e62e3b25845b15ecbdc70f5c85339ceb1b61e4ddf1cb0\",\"request_hash\":\"d0272f3891f373e00638d5cb90ea140f538b3943bd73a9e4b2196b3cfce70218\"},\"data\":{\"next_action\":{\"kind\":\"lead_only\",\"reason\":\"Explain the available scope and remaining limit.\"},\"selection\":{\"knowledge_refs\":[\"q1\",\"q2\",\"f2\"],\"work_refs\":[]},\"updates\":[{\"entity\":\"f1\",\"evidence_kind\":\"file\",\"kind\":\"evidence\",\"source_ref\":\"source.csv\",\"summary\":\"Two synthetic rows.\"},{\"entity\":\"f2\",\"evidence_kind\":\"user_statement\",\"kind\":\"evidence\",\"source_ref\":\"e1\",\"summary\":\"Timing was reported as 2024; the outcome definition is unknown.\"},{\"basis_refs\":[\"e1\"],\"decision_kind\":\"target\",\"entity\":\"d1\",\"kind\":\"scientific_decision\",\"statement\":\"Describe these rows with their interpretation limits.\",\"status\":\"current\"},{\"basis_refs\":[\"e1\"],\"category\":\"analysis_modeling\",\"entity\":\"q1\",\"kind\":\"question\",\"origin\":\"user\",\"reason\":\"The available descriptive scope is stated with its limits.\",\"statement\":\"Describe the available scope.\",\"status\":\"answered\"},{\"basis_refs\":[\"e1\"],\"category\":\"measurement_quality\",\"entity\":\"q2\",\"kind\":\"question\",\"origin\":\"consultant\",\"reason\":\"Timing is reported; measurement meaning remains unknown.\",\"resolution\":{\"answer_refs\":[\"f2\"],\"remaining\":[\"How was the outcome defined?\"]},\"statement\":\"When and how was the outcome measured?\",\"status\":\"open\"}],\"user_message\":\"e1\"},\"id\":\"e2\",\"recorded_at\":\"2026-12-10T15:28:24.974Z\",\"type\":\"knowledge\"}\n{\"_meta\":{\"integrity_hash\":\"f4a41a1e209c5785999597a2fa43258911c4f023cc49fc76dc7594ca01b9816f\",\"previous_hash\":\"960c803b2efb58d32ddc4de27e8a0f2bad7be8c0280902c65a353a869447cc1e\",\"request_hash\":\"c80faa216339d16539beea71a6cd73781f1d21f91bbe6ac568d21e025913691f\"},\"data\":{\"action\":\"analysis\",\"assignment\":{\"design_id\":\"descriptive_association\",\"operation\":\"execution\",\"specialist_id\":\"design_worker\"},\"basis_versions\":[{\"event_ref\":\"e2\",\"ref\":\"d1\"},{\"event_ref\":\"e2\",\"ref\":\"f1\"},{\"event_ref\":\"e1\",\"ref\":\"e1\"}],\"execution\":{\"comparator\":\"x=0\",\"design_id\":\"descriptive_association\",\"estimand\":\"Difference\",\"exclusions\":[],\"inputs\":[{\"path\":\"source.csv\",\"sha256\":\"7621c4fa19d6d59767cd12a562ec03eb84505a8fd761266abd1cf549ba846453\",\"source_ref\":\"f1\"}],\"outcome\":\"y\",\"timing\":\"Reported 2024 interval\",\"treatment\":\"x=1\"},\"findings_refs\":[],\"scope_sha256\":\"a8aa7a096741f608ac6a843d80c0c318171946843e690f71b421dff9aaf503cd\",\"terms\":{\"approach\":\"Description.\",\"checks\":[],\"claim_boundary\":\"No causal claim.\",\"evidence\":\"The supplied file.\",\"outputs\":\"Notes.\",\"population\":\"Two rows.\",\"target\":\"Mean contrast.\"}},\"id\":\"e3\",\"recorded_at\":\"2026-12-10T15:28:25.088Z\",\"type\":\"scope\"}\n{\"_meta\":{\"integrity_hash\":\"9cd05dbc9719e0590b8cfb160f23c6c77249f24e91748623a49c399b9ef0b387\",\"previous_hash\":\"f4a41a1e209c5785999597a2fa43258911c4f023cc49fc76dc7594ca01b9816f\",\"request_hash\":\"c35f6e29ed59a65657367893f6a50031ac6e2b6d43fda8246e5a5b337e41d8cc\"},\"data\":{\"renderer\":\"lead-markdown-v11\",\"responds_to\":\"e2\",\"response\":{\"explanations\":[],\"next_steps\":[{\"actor\":\"consultant\",\"basis_refs\":[],\"kind\":\"action\",\"label\":\"Describe the rows\",\"option_id\":\"N1\",\"scope\":\"Retain the stated descriptive limits.\",\"scope_ref\":\"e3\"}],\"questions\":[{\"question_ref\":\"q2\",\"text\":\"How was the outcome defined?\",\"why\":\"Its meaning determines interpretation.\"}],\"status\":\"Reviewed the reported timing and unresolved definition.\",\"user_questions\":[{\"answer\":\"The contrast is descriptive; outcome meaning remains unknown.\",\"basis_refs\":[\"e1\"],\"question_ref\":\"q1\",\"scope_ref\":\"e3\",\"status\":\"answered\"}]}},\"id\":\"e4\",\"recorded_at\":\"2026-12-10T15:28:25.198Z\",\"type\":\"reply_prepared\"}\n{\"_meta\":{\"integrity_hash\":\"d7f73945db3607a46bd1b196a854de91f4b37432ec21a0f7a1c4d89ae6276d65\",\"previous_hash\":\"9cd05dbc9719e0590b8cfb160f23c6c77249f24e91748623a49c399b9ef0b387\",\"request_hash\":\"d3d70b46c6543f5e14054d3d32323d26c5c6dbb487b035f0b07c2df4f29559fd\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"Yes to N1 under its stated limits. I still do not know the definition.\"},\"id\":\"e5\",\"recorded_at\":\"2026-12-10T15:28:25.319Z\",\"type\":\"user_message\"}\n",
+      "request": {
+        "at": "response-markers:e3",
+        "op": "reply_prepared",
+        "responds_to": "e2",
+        "renderer": "lead-markdown-v11",
+        "response": {
+          "user_questions": [
+            {
+              "question_ref": "q1",
+              "status": "answered",
+              "answer": "The contrast is descriptive; outcome meaning remains unknown.",
+              "basis_refs": [
+                "e1"
+              ],
+              "scope_ref": "e3"
+            }
+          ],
+          "status": "Reviewed the reported timing and unresolved definition.",
+          "questions": [
+            {
+              "question_ref": "q2",
+              "text": "How was the outcome defined?",
+              "why": "Its meaning determines interpretation."
+            }
+          ],
+          "next_steps": [
+            {
+              "label": "Describe the rows",
+              "scope": "Retain the stated descriptive limits.",
+              "scope_ref": "e3"
+            }
+          ]
+        }
+      },
+      "markdown": "[To answer your question]\n\n[A1] The contrast is descriptive; outcome meaning remains unknown.\n\nMean contrast. Two rows. No causal claim. Description. Evidence: The supplied file. Output: Notes.\n\n[Full saved scope](<<project>/scopes/e3.md>)\n\n[What has been done]\n\nReviewed the reported timing and unresolved definition.\n\n[Questions for you]\n\n[Q1] How was the outcome defined?\n\nIts meaning determines interpretation.\n\n[Next steps]\n\n[N1] Describe the rows\n\nRetain the stated descriptive limits.\n\nUse the complete scope in [A1] under [To answer your question].",
+      "markdown_sha256": "50a92fe1edb3591fd48b3099cd8f8c3f07dbecbd539e34c69342b59af0fe7d88"
+    },
+    {
+      "renderer": "lead-markdown-v12",
+      "journal": "{\"_meta\":{\"integrity_hash\":\"b61cdd9b33a5b8b76293cb2870f388c28b32718bf7138d6aa2dca9d40fc052df\",\"request_hash\":\"3a63ed5b99285d079aa0fa710b266d16d8ac3becc6c1c1568fd84a13fdb6b572\"},\"case\":\"response-markers\",\"created_at\":\"2026-12-10T15:28:25.443Z\",\"format\":\"consultation-journal-v8\"}\n{\"_meta\":{\"integrity_hash\":\"d7905928b1fb942b16f249a4a48aca89207b806a29fbe1c1c1210f721554a7c5\",\"previous_hash\":\"b61cdd9b33a5b8b76293cb2870f388c28b32718bf7138d6aa2dca9d40fc052df\",\"request_hash\":\"4b3b437fdca5d83cc84756b9a7535b733dc7375652192bf5561c468468db98b7\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"Describe the available scope. Timing was 2024; I do not know the outcome definition.\"},\"id\":\"e1\",\"recorded_at\":\"2026-12-10T15:28:25.482Z\",\"type\":\"user_message\"}\n{\"_meta\":{\"integrity_hash\":\"f7b54c1aa664c55403e3272a296b949a379451951b8ddcb970baa1f128f3560f\",\"previous_hash\":\"d7905928b1fb942b16f249a4a48aca89207b806a29fbe1c1c1210f721554a7c5\",\"request_hash\":\"d0272f3891f373e00638d5cb90ea140f538b3943bd73a9e4b2196b3cfce70218\"},\"data\":{\"next_action\":{\"kind\":\"lead_only\",\"reason\":\"Explain the available scope and remaining limit.\"},\"selection\":{\"knowledge_refs\":[\"q1\",\"q2\",\"f2\"],\"work_refs\":[]},\"updates\":[{\"entity\":\"f1\",\"evidence_kind\":\"file\",\"kind\":\"evidence\",\"source_ref\":\"source.csv\",\"summary\":\"Two synthetic rows.\"},{\"entity\":\"f2\",\"evidence_kind\":\"user_statement\",\"kind\":\"evidence\",\"source_ref\":\"e1\",\"summary\":\"Timing was reported as 2024; the outcome definition is unknown.\"},{\"basis_refs\":[\"e1\"],\"decision_kind\":\"target\",\"entity\":\"d1\",\"kind\":\"scientific_decision\",\"statement\":\"Describe these rows with their interpretation limits.\",\"status\":\"current\"},{\"basis_refs\":[\"e1\"],\"category\":\"analysis_modeling\",\"entity\":\"q1\",\"kind\":\"question\",\"origin\":\"user\",\"reason\":\"The available descriptive scope is stated with its limits.\",\"statement\":\"Describe the available scope.\",\"status\":\"answered\"},{\"basis_refs\":[\"e1\"],\"category\":\"measurement_quality\",\"entity\":\"q2\",\"kind\":\"question\",\"origin\":\"consultant\",\"reason\":\"Timing is reported; measurement meaning remains unknown.\",\"resolution\":{\"answer_refs\":[\"f2\"],\"remaining\":[\"How was the outcome defined?\"]},\"statement\":\"When and how was the outcome measured?\",\"status\":\"open\"}],\"user_message\":\"e1\"},\"id\":\"e2\",\"recorded_at\":\"2026-12-10T15:28:25.528Z\",\"type\":\"knowledge\"}\n{\"_meta\":{\"integrity_hash\":\"d3c6c34913fe0b1cfee3d5e7848e3d2e9cb0af3c6f3356f8adb3b60839a6d617\",\"previous_hash\":\"f7b54c1aa664c55403e3272a296b949a379451951b8ddcb970baa1f128f3560f\",\"request_hash\":\"c80faa216339d16539beea71a6cd73781f1d21f91bbe6ac568d21e025913691f\"},\"data\":{\"action\":\"analysis\",\"assignment\":{\"design_id\":\"descriptive_association\",\"operation\":\"execution\",\"specialist_id\":\"design_worker\"},\"basis_versions\":[{\"event_ref\":\"e2\",\"ref\":\"d1\"},{\"event_ref\":\"e2\",\"ref\":\"f1\"},{\"event_ref\":\"e1\",\"ref\":\"e1\"}],\"execution\":{\"comparator\":\"x=0\",\"design_id\":\"descriptive_association\",\"estimand\":\"Difference\",\"exclusions\":[],\"inputs\":[{\"path\":\"source.csv\",\"sha256\":\"7621c4fa19d6d59767cd12a562ec03eb84505a8fd761266abd1cf549ba846453\",\"source_ref\":\"f1\"}],\"outcome\":\"y\",\"timing\":\"Reported 2024 interval\",\"treatment\":\"x=1\"},\"findings_refs\":[],\"scope_sha256\":\"a8aa7a096741f608ac6a843d80c0c318171946843e690f71b421dff9aaf503cd\",\"terms\":{\"approach\":\"Description.\",\"checks\":[],\"claim_boundary\":\"No causal claim.\",\"evidence\":\"The supplied file.\",\"outputs\":\"Notes.\",\"population\":\"Two rows.\",\"target\":\"Mean contrast.\"}},\"id\":\"e3\",\"recorded_at\":\"2026-12-10T15:28:25.571Z\",\"type\":\"scope\"}\n{\"_meta\":{\"integrity_hash\":\"e3f9ad2640cde9207f18eb9c6546ce20ef3ea68a971c2aadd3ba86b17c36da7e\",\"previous_hash\":\"d3c6c34913fe0b1cfee3d5e7848e3d2e9cb0af3c6f3356f8adb3b60839a6d617\",\"request_hash\":\"358c1df33fcfc6e442f86fd2a69e354073c600077dba6fce52786e5cc0dd47ac\"},\"data\":{\"renderer\":\"lead-markdown-v12\",\"responds_to\":\"e2\",\"response\":{\"explanations\":[],\"next_steps\":[{\"actor\":\"consultant\",\"basis_refs\":[],\"kind\":\"action\",\"label\":\"Describe the rows\",\"option_id\":\"N1\",\"scope\":\"Retain the stated descriptive limits.\",\"scope_ref\":\"e3\"}],\"questions\":[{\"question_ref\":\"q2\",\"text\":\"How was the outcome defined?\",\"why\":\"Its meaning determines interpretation.\"}],\"status\":\"Reviewed the reported timing and unresolved definition.\",\"user_questions\":[{\"answer\":\"The contrast is descriptive; outcome meaning remains unknown.\",\"basis_refs\":[\"e1\"],\"question_ref\":\"q1\",\"scope_ref\":\"e3\",\"status\":\"answered\"}]}},\"id\":\"e4\",\"recorded_at\":\"2026-12-10T15:28:25.638Z\",\"type\":\"reply_prepared\"}\n{\"_meta\":{\"integrity_hash\":\"59064008df1c4781c1f42d8c3e412c5f4a89e86b1a571d3d070cb9be7f00aae7\",\"previous_hash\":\"e3f9ad2640cde9207f18eb9c6546ce20ef3ea68a971c2aadd3ba86b17c36da7e\",\"request_hash\":\"d3d70b46c6543f5e14054d3d32323d26c5c6dbb487b035f0b07c2df4f29559fd\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"Yes to N1 under its stated limits. I still do not know the definition.\"},\"id\":\"e5\",\"recorded_at\":\"2026-12-10T15:28:25.730Z\",\"type\":\"user_message\"}\n",
+      "request": {
+        "at": "response-markers:e3",
+        "op": "reply_prepared",
+        "responds_to": "e2",
+        "renderer": "lead-markdown-v12",
+        "response": {
+          "user_questions": [
+            {
+              "question_ref": "q1",
+              "status": "answered",
+              "answer": "The contrast is descriptive; outcome meaning remains unknown.",
+              "basis_refs": [
+                "e1"
+              ],
+              "scope_ref": "e3"
+            }
+          ],
+          "status": "Reviewed the reported timing and unresolved definition.",
+          "questions": [
+            {
+              "question_ref": "q2",
+              "text": "How was the outcome defined?",
+              "why": "Its meaning determines interpretation."
+            }
+          ],
+          "next_steps": [
+            {
+              "label": "Describe the rows",
+              "scope": "Retain the stated descriptive limits.",
+              "scope_ref": "e3"
+            }
+          ]
+        }
+      },
+      "markdown": "[To answer your question]\n\n[A1] 💬 The contrast is descriptive; outcome meaning remains unknown.\n\nMean contrast. Two rows. No causal claim. Description. Evidence: The supplied file. Output: Notes.\n\n[Full saved scope](<<project>/scopes/e3.md>)\n\n[What has been done]\n\nReviewed the reported timing and unresolved definition.\n\n[Questions for you]\n\n[Q1] ❓ How was the outcome defined?\n\nIts meaning determines interpretation.\n\n[Next steps]\n\n[N1] ➡️ Describe the rows\n\nRetain the stated descriptive limits.\n\nUse the complete scope in [A1] under [To answer your question].",
+      "markdown_sha256": "06b74d52adb382006aa61082f296d450e88da29787e1739f93132683dd04a0f9"
+    },
+    {
+      "renderer": "lead-markdown-v13",
+      "journal": "{\"_meta\":{\"integrity_hash\":\"2a928d1ddd88a8e27ff3f78398803d1709e850d7db13dcac4e8044702a083a6d\",\"request_hash\":\"3a63ed5b99285d079aa0fa710b266d16d8ac3becc6c1c1568fd84a13fdb6b572\"},\"case\":\"response-markers\",\"created_at\":\"2026-12-10T15:28:25.816Z\",\"format\":\"consultation-journal-v8\"}\n{\"_meta\":{\"integrity_hash\":\"3035ed2bd0ae0f99d3ce40519a10c039444a576736467dcfb2d0f44db59457ba\",\"previous_hash\":\"2a928d1ddd88a8e27ff3f78398803d1709e850d7db13dcac4e8044702a083a6d\",\"request_hash\":\"4b3b437fdca5d83cc84756b9a7535b733dc7375652192bf5561c468468db98b7\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"Describe the available scope. Timing was 2024; I do not know the outcome definition.\"},\"id\":\"e1\",\"recorded_at\":\"2026-12-10T15:28:25.849Z\",\"type\":\"user_message\"}\n{\"_meta\":{\"integrity_hash\":\"bfc424034b64701fa076f6593c0e8d18f3cc8d3e527c2c59bb22267c5f06deea\",\"previous_hash\":\"3035ed2bd0ae0f99d3ce40519a10c039444a576736467dcfb2d0f44db59457ba\",\"request_hash\":\"d0272f3891f373e00638d5cb90ea140f538b3943bd73a9e4b2196b3cfce70218\"},\"data\":{\"next_action\":{\"kind\":\"lead_only\",\"reason\":\"Explain the available scope and remaining limit.\"},\"selection\":{\"knowledge_refs\":[\"q1\",\"q2\",\"f2\"],\"work_refs\":[]},\"updates\":[{\"entity\":\"f1\",\"evidence_kind\":\"file\",\"kind\":\"evidence\",\"source_ref\":\"source.csv\",\"summary\":\"Two synthetic rows.\"},{\"entity\":\"f2\",\"evidence_kind\":\"user_statement\",\"kind\":\"evidence\",\"source_ref\":\"e1\",\"summary\":\"Timing was reported as 2024; the outcome definition is unknown.\"},{\"basis_refs\":[\"e1\"],\"decision_kind\":\"target\",\"entity\":\"d1\",\"kind\":\"scientific_decision\",\"statement\":\"Describe these rows with their interpretation limits.\",\"status\":\"current\"},{\"basis_refs\":[\"e1\"],\"category\":\"analysis_modeling\",\"entity\":\"q1\",\"kind\":\"question\",\"origin\":\"user\",\"reason\":\"The available descriptive scope is stated with its limits.\",\"statement\":\"Describe the available scope.\",\"status\":\"answered\"},{\"basis_refs\":[\"e1\"],\"category\":\"measurement_quality\",\"entity\":\"q2\",\"kind\":\"question\",\"origin\":\"consultant\",\"reason\":\"Timing is reported; measurement meaning remains unknown.\",\"resolution\":{\"answer_refs\":[\"f2\"],\"remaining\":[\"How was the outcome defined?\"]},\"statement\":\"When and how was the outcome measured?\",\"status\":\"open\"}],\"user_message\":\"e1\"},\"id\":\"e2\",\"recorded_at\":\"2026-12-10T15:28:25.880Z\",\"type\":\"knowledge\"}\n{\"_meta\":{\"integrity_hash\":\"98aa8263b9d34ae10d7cbbbf1cdde7018d6a7b6e5675e38fbb6abc6b4a5bb543\",\"previous_hash\":\"bfc424034b64701fa076f6593c0e8d18f3cc8d3e527c2c59bb22267c5f06deea\",\"request_hash\":\"c80faa216339d16539beea71a6cd73781f1d21f91bbe6ac568d21e025913691f\"},\"data\":{\"action\":\"analysis\",\"assignment\":{\"design_id\":\"descriptive_association\",\"operation\":\"execution\",\"specialist_id\":\"design_worker\"},\"basis_versions\":[{\"event_ref\":\"e2\",\"ref\":\"d1\"},{\"event_ref\":\"e2\",\"ref\":\"f1\"},{\"event_ref\":\"e1\",\"ref\":\"e1\"}],\"execution\":{\"comparator\":\"x=0\",\"design_id\":\"descriptive_association\",\"estimand\":\"Difference\",\"exclusions\":[],\"inputs\":[{\"path\":\"source.csv\",\"sha256\":\"7621c4fa19d6d59767cd12a562ec03eb84505a8fd761266abd1cf549ba846453\",\"source_ref\":\"f1\"}],\"outcome\":\"y\",\"timing\":\"Reported 2024 interval\",\"treatment\":\"x=1\"},\"findings_refs\":[],\"scope_sha256\":\"a8aa7a096741f608ac6a843d80c0c318171946843e690f71b421dff9aaf503cd\",\"terms\":{\"approach\":\"Description.\",\"checks\":[],\"claim_boundary\":\"No causal claim.\",\"evidence\":\"The supplied file.\",\"outputs\":\"Notes.\",\"population\":\"Two rows.\",\"target\":\"Mean contrast.\"}},\"id\":\"e3\",\"recorded_at\":\"2026-12-10T15:28:25.911Z\",\"type\":\"scope\"}\n{\"_meta\":{\"integrity_hash\":\"a3c233843965dd1eb5c17951510049795e1c9815525d0473dd90c1f4daf8dd87\",\"previous_hash\":\"98aa8263b9d34ae10d7cbbbf1cdde7018d6a7b6e5675e38fbb6abc6b4a5bb543\",\"request_hash\":\"5ba2234de40c2d5e8245319b9d044eb415b0fc3c67f35ccf7350fe9073f9bf7d\"},\"data\":{\"renderer\":\"lead-markdown-v13\",\"responds_to\":\"e2\",\"response\":{\"explanations\":[],\"next_steps\":[{\"actor\":\"consultant\",\"basis_refs\":[],\"kind\":\"action\",\"label\":\"Describe the rows\",\"option_id\":\"N1\",\"scope\":\"Retain the stated descriptive limits.\",\"scope_ref\":\"e3\"}],\"questions\":[{\"question_ref\":\"q2\",\"text\":\"How was the outcome defined?\",\"why\":\"Its meaning determines interpretation.\"}],\"status\":\"Reviewed the reported timing and unresolved definition.\",\"user_questions\":[{\"answer\":\"The contrast is descriptive; outcome meaning remains unknown.\",\"basis_refs\":[\"e1\"],\"question_ref\":\"q1\",\"scope_ref\":\"e3\",\"status\":\"answered\"}]}},\"id\":\"e4\",\"recorded_at\":\"2026-12-10T15:28:25.958Z\",\"type\":\"reply_prepared\"}\n{\"_meta\":{\"integrity_hash\":\"1dd6b09428dd34da5ae1441988c9f363a83f0d8456f6fc9809d2e4257fa21f0f\",\"previous_hash\":\"a3c233843965dd1eb5c17951510049795e1c9815525d0473dd90c1f4daf8dd87\",\"request_hash\":\"d3d70b46c6543f5e14054d3d32323d26c5c6dbb487b035f0b07c2df4f29559fd\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"Yes to N1 under its stated limits. I still do not know the definition.\"},\"id\":\"e5\",\"recorded_at\":\"2026-12-10T15:28:26.011Z\",\"type\":\"user_message\"}\n",
+      "request": {
+        "at": "response-markers:e3",
+        "op": "reply_prepared",
+        "responds_to": "e2",
+        "response": {
+          "user_questions": [
+            {
+              "question_ref": "q1",
+              "status": "answered",
+              "answer": "The contrast is descriptive; outcome meaning remains unknown.",
+              "basis_refs": [
+                "e1"
+              ],
+              "scope_ref": "e3"
+            }
+          ],
+          "status": "Reviewed the reported timing and unresolved definition.",
+          "questions": [
+            {
+              "question_ref": "q2",
+              "text": "How was the outcome defined?",
+              "why": "Its meaning determines interpretation."
+            }
+          ],
+          "next_steps": [
+            {
+              "label": "Describe the rows",
+              "scope": "Retain the stated descriptive limits.",
+              "scope_ref": "e3"
+            }
+          ]
+        }
+      },
+      "markdown": "🔶 **[To answer your question]**\n\n[A1] 💬 The contrast is descriptive; outcome meaning remains unknown.\n\nMean contrast. Two rows. No causal claim. Description. Evidence: The supplied file. Output: Notes.\n\n[Full saved scope](<<project>/scopes/e3.md>)\n\n🔶 **[What has been done]**\n\nReviewed the reported timing and unresolved definition.\n\n🔶 **[Questions for you]**\n\n[Q1] ❓ How was the outcome defined?\n\nIts meaning determines interpretation.\n\n🔶 **[Next steps]**\n\n[N1] ➡️ Describe the rows\n\nRetain the stated descriptive limits.\n\nUse the complete scope in [A1] under [To answer your question].",
+      "markdown_sha256": "ce435b01fad0f8f23ff4ecd27a7b4e0f20e747531ba66a10d03e44a6d20c89f0"
+    }
+  ]
+}

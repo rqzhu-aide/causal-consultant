@@ -39,6 +39,8 @@ function append(loaded, event_id, payload, type = "memory_updated") {
   }
 }
 const source = (evidence_id, summary, extra = {}) => ({ evidence_id, kind: "user_statement", summary, source_ref: "chat:" + evidence_id, ...extra });
+const exactRequest = record_ref => ({ mode: "record", records: [{ record_ref }] });
+const exactRead = record_ref => "context --input containing " + JSON.stringify(exactRequest(record_ref));
 function review(extra = {}) {
   return { review_id: "review-source", summary: "Evidence supports a descriptive account.", assignment: { specialist_id: "data_audit", operation: "review" },
     question_addressed: "Which rows describe eligible participants?", selection_basis: { checkpoint_id: "checkpoint", user_contribution_refs: ["user-source"] },
@@ -158,14 +160,14 @@ test("a retained retired question gives precise retrieval for omitted answer rev
   const before = structuredClone(loaded), brief = buildCaseBrief(loaded);
   const warnings = brief.coverage.warnings.filter(item => item.code === "answer_review_not_displayed");
   assert.equal(warnings.length, 1);
-  assert.deepEqual(warnings[0].retrieval.history, { record_id: "review-b" });
-  assert.match(brief.markdown, /history record_id=review-b/);
+  assert.deepEqual(warnings[0].retrieval.context, exactRequest("review-b"));
+  assert.ok(brief.markdown.includes(exactRead("review-b")));
   assert.doesNotMatch(brief.markdown, /Finding b|Limitation b|Finding c|Limitation c/);
   assert.deepEqual(brief.coverage.work.included_refs, ["review-a"]);
   assert.deepEqual(loaded, before);
   loaded.state.case_brief.work_refs = [];
   const bothOmitted = buildCaseBrief(loaded).coverage.warnings.filter(item => item.code === "answer_review_not_displayed");
-  assert.deepEqual(bothOmitted.map(item => item.retrieval.history.record_id), ["review-a", "review-b"]);
+  assert.deepEqual(bothOmitted.map(item => item.retrieval.context), [exactRequest("review-a"), exactRequest("review-b")]);
 });
 
 test("standalone brief retains every pending identity, reason and related record after compact rendering", () => {
@@ -183,10 +185,9 @@ test("standalone brief retains every pending identity, reason and related record
     const line = brief.markdown.split("\n").find(text => text.includes("`" + pending.record_ref + "`"));
     assert.ok(line, pending.record_ref);
     for (const value of [...pending.reasons, ...(pending.related_refs || [])]) assert.ok(line.includes(value), value);
-    assert.deepEqual(pending.retrieval.history, { record_id: pending.record_ref });
-    assert.deepEqual(pending.retrieval.context, { focus_refs: [pending.record_ref] });
+    assert.deepEqual(pending.retrieval.context, exactRequest(pending.record_ref));
   }
-  assert.match(brief.markdown, /history record_id=<ID> or context focus_refs=\[<ID>\]/);
+  assert.ok(brief.markdown.includes(exactRead("<ID>")));
   assert.deepEqual(loaded, before);
 });
 
@@ -212,7 +213,7 @@ test("a completed discussion retains the saved summary and review qualifications
   assert.equal(loaded.state.specialist_reviews[0].limitations, undefined);
   const brief = buildCaseBrief(loaded);
   assert.match(brief.markdown, /The retained review supports a descriptive account only/);
-  assert.match(brief.markdown, /Full findings: history record_id=review-source/);
+  assert.ok(brief.markdown.includes("Full findings: " + exactRead("review-source")));
   assert.equal(loaded.events[0].payload.review.findings[0], "Twelve rows are duplicate observations, not twelve additional participants.");
   assert.match(brief.markdown, /Recruitment records do not establish random assignment/);
   assert.match(brief.markdown, /Treatment dates are still unknown/);
@@ -220,7 +221,7 @@ test("a completed discussion retains the saved summary and review qualifications
   assert.match(brief.markdown, /"status":"unobserved"/);
   assert.equal((brief.markdown.match(/### specialist reviews \(review-source\)/g) || []).length, 1);
   assert.match(brief.markdown, /\*\*Saved version:\*\* event-close/);
-  assert.match(brief.markdown, /history record_id=<ID>; use event_id=<saved version>/);
+  assert.match(brief.markdown, /add event_ref to its selector only for a specific historical definition/);
   assert.doesNotMatch(brief.markdown, /\*\*Retrieve:\*\*/);
 });
 
@@ -321,7 +322,9 @@ test("current scopes distinguish recorded acceptance from a later discussion-onl
   const scope = { scope_id: "scope-analysis", action: "analysis", assignment: { specialist_id: "design_worker", operation: "execution" },
     public_scope: { target: "ATE", population: "Eligible centers", claim_boundary: "Under stated conditions." }, execution_plan: { evidence_refs: [] }, basis_versions: [], findings_refs: [] };
   loaded.state.action_scopes.push(scope);
-  loaded.state.action_decisions.push({ decision_id: "accept-analysis", scope_ref: scope.scope_id, disposition: "accept", delivery_ref: "delivery-analysis" });
+  loaded.state.exchanges.push({ exchange_id: "exchange-analysis", options: [{ option_id: "run-analysis", scope_ref: scope.scope_id }] });
+  loaded.state.action_decisions.push({ decision_id: "accept-analysis", scope_ref: scope.scope_id, disposition: "accept", delivery_ref: "delivery-analysis",
+    exchange_ref: "exchange-analysis", option_id: "run-analysis" });
   loaded.state.deliveries.push({ delivery_id: "delivery-analysis", exchange_ref: "exchange-analysis", observation: "assistant_emission", response_sha256: "a".repeat(64), observed_response_sha256: "a".repeat(64), capture_source_ref: "fixture:analysis-message" });
   loaded.state.interpretations.push({ interpretation_id: "interpretation-discussion", next_action: { kind: "lead_only", scope: "Explain the limitations.", reason: "The user requested an explanation first." } });
   const brief = buildCaseBrief(loaded);
@@ -414,7 +417,7 @@ test("selected discussion replaces duplicated review narrative but retains revie
   assert.match(brief.markdown, /The retained review supports a descriptive account only/);
   assert.match(brief.markdown, /Eligibility excludes nonconsenting centers/);
   assert.match(brief.markdown, /Transport beyond consenting centers is unknown/);
-  assert.match(brief.markdown, /Full findings: history record_id=review-source/);
+  assert.ok(brief.markdown.includes("Full findings: " + exactRead("review-source")));
   assert.doesNotMatch(brief.markdown, /LONG REVIEW NARRATIVE/);
 });
 
@@ -455,7 +458,7 @@ test("correction reasons display once per event while every affected card keeps 
     const card = brief.markdown.split("(" + ref + ")\n")[1].split("\n### ")[0];
     for (const suffix of ["a", "b"]) assert.ok(card.includes("See correction event-correction-" + suffix));
   }
-  assert.ok(warnings.every(item => item.retrieval.history.record_id === item.record_ref));
+  assert.ok(warnings.every(item => canonical(item.retrieval.context) === canonical(exactRequest(item.record_ref))));
 });
 
 test("the brief excludes full incoming messages, ignores unrelated old records and leaves inputs unchanged", () => {
@@ -483,7 +486,10 @@ test("canonical journal serialization leaves Markdown and semantic change detect
   loaded.state.case_brief = { work_refs: ["review-source"], knowledge_refs: ["source"] };
   const fresh = buildCaseBrief(loaded), replayed = buildCaseBrief(JSON.parse(canonical(loaded)));
   assert.equal(fresh.markdown, replayed.markdown);
-  assert.deepEqual(fresh, replayed);
+  // Field names describe an omission set; JSON key order may change their
+  // enumeration without changing any retained content or retrieval metadata.
+  const orderedOmissions = brief => ({ ...brief, cards: brief.cards.map(card => ({ ...card, omitted_fields: [...card.omitted_fields].sort() })) });
+  assert.deepEqual(orderedOmissions(fresh), orderedOmissions(replayed));
   assert.ok(!fresh.coverage.warnings.some(item => item.code === "premise_changed_after_work"), "Property order alone does not alter a scientific premise.");
 });
 
@@ -530,7 +536,7 @@ test("inactive result details are retrieved while old open questions and paused 
   const first = buildCaseBrief(loaded);
   assert.match(first.markdown, /Eligible study participants/);
   assert.match(first.markdown, /No population transport has been established/);
-  assert.match(first.markdown, /Exact claim and inference guarantee: history record_id=condition-effect/);
+  assert.ok(first.markdown.includes("Exact claim and inference guarantee: " + exactRead("condition-effect")));
   assert.doesNotMatch(first.markdown, /Simultaneous coverage/);
   append(loaded, "event-open", { changes: { questions: [{ question_id: "old-question", statement: "Can this result support the decision?", status: "open", basis_refs: ["effect"] }] } });
   assert.match(buildCaseBrief(loaded).markdown, /Simultaneous coverage over all prespecified groups/);

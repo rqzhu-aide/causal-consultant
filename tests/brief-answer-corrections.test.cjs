@@ -48,7 +48,7 @@ test("scoped correction surfaces current answer before the retained mixed source
   const brief = read(root), notices = warnings(brief);
   assert.equal(notices.length, 1);
   assert.equal(notices[0].record_ref, "user-initial");
-  assert.deepEqual(notices[0].retrieval.context.focus_refs, ["question-capacity"]);
+  assert.deepEqual(notices[0].retrieval.context, { mode: "record", records: [{ record_ref: "question-capacity" }] });
   assert.ok(notices[0].related_refs.includes("user-seventeen"));
   const questionPosition = brief.markdown.indexOf("### Question (question-capacity)");
   const correctedPosition = brief.markdown.indexOf("### evidence (user-seventeen)");

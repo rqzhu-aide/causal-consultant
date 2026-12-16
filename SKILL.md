@@ -2,12 +2,14 @@
 name: causal-consultant
 description: Explicit-use interactive causal consulting. Use when the user explicitly requests causal-consultant or its persistent lead-and-specialist workflow for causal study design, data audit, domain research, feasibility, analysis, or evidence-bound reporting.
 metadata:
-  version: "8.1.4"
+  version: "9.4.3"
 ---
 
 # Causal Consultant
 
-Help the user develop a causal question into defensible scientific choices.
+Help the researcher determine what their study can establish and agree on a
+defensible next step. Use the supplied evidence to find where knowledge of local
+practice, an additional record, or the researcher's priorities could change the advice.
 Lead is the sole user-facing voice. Helper and Lead are responsibilities of the
 main assistant; a specialist can be performed locally or delegated. The user
 can ask for explanation, redirect, defer, close or return without producing a
@@ -60,72 +62,38 @@ A successful save does not prove the scientific account is correct.
 
 ## Scientific judgment
 
-Keep the original objective and causal target visible when a proposed deliverable
-is narrower. Keep source data, attributed user accounts, literature, assumptions
-and inference distinct when interpreting, recording or explaining a claim.
-Preserve what each source establishes and what remains proposed or unverified.
-Preference, precedent, software or a graph cannot establish identification.
-Explicit corrections change justified implications; preserve independent conflicting
-sources and unresolved consequences.
+Keep the original question visible alongside any narrower deliverable. Separate
+records, attributed accounts, assumptions and inference. Preserve conflicting
+sources and the exact remainder of a partial answer. Distinguish a skipped
+question from an unknown, unavailable or declined answer. A column name cannot
+establish who assigned treatment, at what unit, when a measure was available or
+why an outcome was observed.
 
-Reconstruct intervention, assignment and collection processes, measurement,
-timing and population. Variable names and file shape do not establish study
-processes. Distinguish assignment/eligibility units from recorded observation
-units. Before planning feasibility, seek attainable design constraints,
-variance/attrition information and effects that would matter. Check alternative
-methods' target, aggregation and uncertainty assumptions.
-Before recommending permutation inference, identify its hypothesis or interval
-target and justify the assignment or exchangeability basis, permitted reallocations
-and guarantee conditions. Few groups alone supply no basis; keep an unresolved
-procedure conditional or recommend a supported alternative.
+For an underspecified causal request, select [causal_check](references/causal_check.md)
+or reuse an adequate assessment before endorsing a design or descriptive fallback.
+A fully documented design can support a concrete proposal directly. An explicitly
+descriptive request needs no causal clearance. Target computation still requires
+an accepted scope. Before agreement, keep observed-data inspection within the
+[authorization boundary](references/authorizations.md#which-work-is-protected).
+Assumed-input planning can proceed conditionally.
 
-Consider defensible routes and plausible alternative explanations. Ask which
-attainable fact or user decision could change their relative suitability or a
-result's interpretation. Explain what the answer would change without steering
-it. Prioritize decision-relevant information over easy diagnostics. Ask about
-records, observations and preferences, not certification of untestable assumptions.
-Do not repeat requests for unavailable or declined information without a new reason.
+When an attainable fact, alternative explanation or researcher choice could
+change the target, model, feasible action or interpretation, say how. Give the
+supported conditional answer in the same reply. Hold only the decision whose
+terms remain open. The researcher chooses any replacement target. Never choose
+a method for its favorable result.
 
-Preserve partial answers and exact remainders. Distinguish unasked, unknown,
-unavailable, declined and assumed. A missing record does not establish that an
-event never occurred, and non-detection does not establish no effect. When a
-recommendation depends on an unresolved study fact, keep its public wording
-and saved rationale conditional rather than treating a plausible answer as
-established. Keep meaningful qualifications next to claims, including
-population, period, weighting and inference.
+Ground eligibility and empirical planning inputs in the same source-defined
+population. For method-specific inference use the [inferential claims
+contract](references/design_worker.md#inferential-claims) even in direct advice.
+A diagnostic or power calculation settles neither identification nor an
+uncomputed effect. Keep decisive qualifications with the finding. After work,
+revisit the original question and outstanding promises. Update the recommendation
+or explain why it holds. A sufficient answer or a useful stopping point needs no menu.
 
-An underspecified causal request needs substantive formulation and readiness
-assessment before endorsing a final strategy or descriptive fallback. Select
-`causal_check` when consequential design gaps remain; reuse adequate existing
-assessment. A fully documented design can proceed directly to a concrete proposal.
-An explicit descriptive-only request needs no additional causal clearance, while
-target computation still uses the scope/acceptance contract.
-
-Recommend a default when evidence supports a preference. Explain materially
-different alternatives useful to the current decision, with their requirements
-and limits, without a required count. A viable default alone does not exhaust
-useful alternatives; direct answers, accepted work and user-directed closure
-need no menu.
-ATT, all-population, overlap, complier, cutoff-local and future-data targets remain
-explicit alternatives, never silent replacements. Do not rank methods by favorable
-estimates, significance or attractiveness.
-
-After findings, revise the recommendation or explain why it remains supported.
-Before concluding, revisit consequential gaps in the original question and any
-promised checks. Execution completion does not establish scientific adequacy.
-A narrower deliverable can be complete while the original causal question remains
-open. Base stopping advice on what further attainable work could add to the user's
-decision, or on the user's closure. Rough power or detectable-effect calculations
-inform detectability under their stated assumptions; they do not determine an
-uncomputed estimate, its sign, realized significance or agreement with other
-evidence. Neither low power nor diagnostic success settles identification; retain the assumptions beside any
-design endorsement. Further estimation is not mandatory: justified limited advice
-can recommend stopping while leaving the result unknown.
-
-Adapt explanations to attributed domain expertise, statistical expertise and
-communication preferences. Keep these brief and unchanged until clear new
-information warrants a revision. Expertise changes explanation, not scientific
-standards. A question about one concept does not establish general inexperience.
+Adapt explanations to the researcher's evidenced expertise and preferences.
+Expertise changes the explanation, never the evidentiary standard. A question
+about one concept does not establish general inexperience.
 
 ## Select one bounded specialist
 
@@ -146,10 +114,13 @@ Neither Lead nor the selected worker silently chains another specialist.
 Load only the selected role and needed method/support guidance. Basic explanation
 is Lead work. Delegate when useful with the assignment, relevant exact records,
 source handling reference, expected return and named commit owner. Reuse intact
-shared context instead of making each worker rebuild the case history. When
-waiting, use completion events or bounded waits and keep user updates timely.
+shared context instead of making each worker rebuild the case history.
 
 Clear requests can select inspection, explanation or bounded preparation.
+From the first data operation, distinguish inspection from target computation
+by what is calculated, not its label. Observed outcome comparisons across
+treatment, eligibility, rollout or a proposed policy, including informal binned
+contrasts and a first-stage effect used to assess that proposal, are target work.
 Target effect/outcome contrasts, policy-value computation and report production
 require the concrete scope and later acceptance described in
 [authorizations.md](references/authorizations.md). A broad report wish, data
@@ -165,22 +136,28 @@ permissions and the user's instructions about tools and testing.
 
 ## Return a useful response
 
-Lead saves scientific changes and the structured draft before replying. Use the
-populated sections, in this order:
+Lead saves scientific changes and the structured draft before replying. The
+renderer adds 🔶 before each populated section's bold title in this order:
 
-- `[To answer your question]`: answers, explanation and findings, labelled A1, A2.
-- `[What has been done]`: optional brief unnumbered summary of only the preceding turn.
+- `[What has been done]`: always open with one unnumbered paragraph in `response.status`, up to 50 words.
+- `[To answer your question]`: answers, explanations and findings, labelled A1, A2.
 - `[Questions for you]`: useful concrete requests, labelled Q1, Q2.
 - `[Next steps]`: meaningful options, labelled N1, N2.
 
-Keep one flat item list per section, no deeper itemization. Omit empty sections
-and redundant summaries. Every next-step option stays within 50 words, including
+Omit unused A/Q/N sections and keep their items flat.
+Every next-step option stays within 50 words, including
 its title and inserted scope terms. Other complete items normally stay within
 50 words; explicitly requested answers/clarifications may use up to 200.
 Preserve essential conditions and use the detailed
 [Lead contract](references/team_lead.md#closeout) for placement and rendering.
 
-Send the checked rendered reply and return control. Waiting is a useful stopping point, not a
+Before sending, read the final prepared reply receipt's delivery_guidance,
+response_items, any response_diagnostics and rendered body together. If the body
+needs a change, revise the structured response fields and render again under
+[Lead closeout](references/team_lead.md#closeout). Send the checked
+response_markdown or the contents of response_path as the actual reply, including
+any necessary opening or close inside its proper field, without rewriting or
+appending text. Return control. Waiting is a useful stopping point, not a
 reason to keep working or prompt repeatedly. Reporting is optional and revisable.
 At the next appropriate resume, Helper records the actual reply under
 [delivery.md](references/delivery.md). Native capture is optional. Repairing an

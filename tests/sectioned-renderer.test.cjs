@@ -64,7 +64,7 @@ test("historical v8 has four ordered sections with flat numbering, preserving ea
     "[Next steps]", "[1] Explain the conditional finding", "Discuss its limit.", "[2] Pause", "user: Return when the source is available."
   ].join("\n\n");
   const rendered = renderExchange(exchange);
-  assert.equal(RENDERER, "lead-markdown-v10");
+  assert.equal(exchange.renderer, "lead-markdown-v8");
   assert.equal(rendered, expected);
   assert.deepEqual([...rendered.matchAll(/^\[(\d+)\] /gm)].map(match => match[1]), ["1", "2", "1", "2", "1", "2", "1", "2"]);
   assert.doesNotMatch(rendered, /^(?:[ \t]+\S|[-*+]\s|\d+[.)]\s)/m, "The renderer must not generate another list level.");
@@ -167,5 +167,5 @@ test("a pre-upgrade submit retry with omitted renderer retains v7 and its captur
   assert.equal(retry.response_sha256, committed.response_sha256);
   assert.equal(f.state(root).deliveries.find(item => item.delivery_id === delivery_ref).observed_response_sha256, retry.response_sha256);
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), before);
-  assert.equal(author.build({ ...input, at: store.context(root, { mode: "brief" }).state_token }).request.payload.exchange.renderer, "lead-markdown-v10");
+  assert.equal(author.build({ ...input, at: store.context(root, { mode: "brief" }).state_token }).request.payload.exchange.renderer, RENDERER);
 });

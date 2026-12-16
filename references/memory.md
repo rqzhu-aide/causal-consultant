@@ -30,7 +30,7 @@ node <skill-root>/scripts/project.cjs context --project-root <case> --input requ
 |---|---|
 | Resume | `{"mode":"brief"}` |
 | Known current or exact record | `{"mode":"record","records":["q1","f2@e12","e19"]}` |
-| Relevant records and their dependencies | `{"focus_refs":["q1","e19"]}` |
+| Missing scientific grounds and current affected definitions | `{"focus_refs":["q1","e19"]}` |
 | Broad reassessment | `status --project-root <case>` |
 | Unknown identity or original history | `history --project-root <case> --query <literal-text>`; then exact lookup |
 
@@ -38,6 +38,30 @@ The brief has Purpose, User context, Current understanding, Open questions,
 Analytic choices, and Work and continuation. User context has domain expertise,
 statistical expertise and communication preferences. The compact response and
 Markdown export use the same selection. Normally read one, not both.
+
+In Purpose, `user_contribution_refs` lists the researcher messages directly named
+by the bound target version. It records source attribution and does not establish
+agreement. When you need their wording, focus on the exact target reference in
+the same row to retrieve the original message records alongside the other sources.
+
+Focused context keeps exact source records separate from `current_definitions`:
+the complete saved updates for current relevant routes, constraints, target owners
+and user-origin questions, with exact references and inclusion reasons. These are editing
+inputs, not recommended changes. An answered original question can be relevant
+without reopening it; a missing objective link is reported as candidate relevance,
+not invented attribution. Explicitly focus any other affected record when its
+complete definition is needed, such as evidence, a non-target decision, a route
+outside the brief, a consultant-origin question, an assumption or a result condition.
+Resolve a reported missing
+definition from its source; do not reconstruct it from projected prose.
+
+When current context and governing sources are already sufficient, batch only
+the known missing bodies with `mode: record`; do not fetch another broad view.
+Brief and focused responses also return `saved_selection`, the literal existing
+visibility lists. Use these when revising a selection; displayed rows also include
+automatic obligations and cannot reconstruct those lists. Neither field changes
+knowledge, permission or frozen execution evidence. `--input -` accepts stdin;
+request files are optional.
 
 No fixed transcript window accompanies every new-format brief. Read the actual
 previous reply when a user answer refers to it; use exact lookup for original
@@ -70,7 +94,11 @@ Helper's justified incoming changes do not wait for another approval by Lead.
 
 Only changed entities need submission. `updates` replaces each supplied small
 entity definition; omitted entities stay unchanged. Identical resaves preserve
-versions. Brief selection changes visibility, not facts, question status or
+versions. Use complete current definitions to adopt justified changes during
+handling or review/Lead reconciliation, preserving unaffected sources and limits.
+Routes own scientific fit and requirements; questions own supported answers and
+remainders. Acceptance, direction and execution progress stay in their existing
+scope/decision, direction and work records. Brief selection changes visibility, not facts, question status or
 permission. Live obligations remain visible independently of optional selection.
 
 ## Record contract
@@ -95,10 +123,14 @@ head. Read current context before new semantic work.
 Changing `at` makes a new request, not an exact retry.
 
 On `STALE_WRITE`, read current context, reconsider affected meaning and submit
-new content only when justified. A no-op receipt means no entry was committed;
-if the head later changes, refresh before submitting again.
+new content only when justified. A pure knowledge no-op creates no entry or
+durable retry receipt; if the head later changes, refresh before submitting again.
+Identical definitions keep their versions. Meaningful handling, direction,
+decisions, original intake and actual observations remain events even when
+some content resembles earlier records.
 
-A successful journal commit remains valid if a project, brief, index or response
+A journal replay is authoritative when comparing generated files. A successful
+journal commit remains valid if a project, brief, index or response
 export fails. `recover --project-root <case>` rebuilds generated files. It does
 not repeat intake, acceptance or computation. `recover --repair-tail` preserves
 uncommitted trailing bytes before rebuilding the committed journal boundary.

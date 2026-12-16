@@ -1,6 +1,6 @@
 {
   "name": "causal-consultant-v8",
-  "version": "8.1.4",
+  "version": "9.4.3",
   "private": true,
   "type": "commonjs",
   "description": "Lead-mediated causal consultation with auditable local project memory.",

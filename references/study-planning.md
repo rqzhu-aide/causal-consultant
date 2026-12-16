@@ -19,8 +19,11 @@ Distinguish power for a named hypothesis, precision for a named quantity,
 sensitivity under a fixed sample, and assurance averaged over an explicitly
 justified design distribution. Expected interval width, probability of achieving
 a width, and coverage differ. A meaningful effect, anticipated effect and
-detectable effect are not interchangeable. Average, subgroup, interaction,
-policy-value and equivalence/noninferiority questions need their own criterion.
+detectable effect are not interchangeable. An external effect used as a planning
+benchmark must concern the planned outcome, scale and target, or have a justified
+relationship to them; matching units alone do not supply that relationship.
+Average, subgroup, interaction, policy-value and equivalence/noninferiority questions
+need their own criterion.
 Low anticipated power alone does not make fixed-data estimation worthless;
 bias, sparse information and reliable uncertainty still matter.
 
@@ -45,8 +48,14 @@ Separate quantities the user can choose from those the worker should derive:
 For consequential variables, connect the intended construct to its recorded proxy,
 unit/population, source, coverage and timing. Distinguish reference/event time,
 actual assessment time and record availability. A later upload may describe an
-earlier window but does not establish accurate pretreatment measurement. A field
-that becomes available after the planning deadline cannot supply timely evidence.
+earlier window but does not establish accurate pretreatment measurement. Before
+suggesting how to estimate a planning input, identify the observations and
+linkage needed by the decision date. Baseline measurements can show their own
+variability. Using it to forecast later outcome variability or clustering needs
+evidence or an explicit assumption that the relationship carries over. A common
+measurement scale alone cannot establish it. Estimating predictive strength
+requires linked outcomes at the relevant level. If the available records cannot
+supply an input by the deadline, give a supported range or leave it open.
 Reuse inspected definitions; supplied materials belong to [data audit](data_audit.md),
 and a consequential construct/validation uncertainty may need
 [domain expertise](domain_expert.md), without an automatic extra handoff.
@@ -55,16 +64,20 @@ Distinguish the source pool, eligible people, repeated entries, validated measur
 successfully recovered outcomes and target-relevant events. Clones or additional
 visits do not create independent recruits. Consider measurement improvement or
 targeted ascertainment when more routine records would add little useful
-information. Validation references can themselves be imperfect; a small pilot
+information. A random subsample for recontact can represent the people with
+missing outcomes. If some selected people remain unreachable, account for that
+further selection before generalizing their peers' responses. Validation
+references can themselves be imperfect; a small pilot
 does not establish an optimal allocation. Feasible collection advice retains
 the existing burden, access and harm-response conditions in causal readiness.
 
 ## Match the calculation to the proposed analysis
 
 Connect target, effect scale, estimator/test, uncertainty, assignment, observation
-process and independent information units. A package default is not a silent
-substitute. The following contrasts are navigation cues; inspect only those
-affecting the current recommendation.
+process and independent information units. Keep each planning input's definition and
+units consistent across calculations; justify transformations needed to represent the
+proposed analysis. A package default is not a silent substitute. The following contrasts
+are navigation cues; inspect only those affecting the current recommendation.
 
 | Setting | Consequential distinction and planning direction |
 |---|---|
@@ -128,12 +141,21 @@ clear. Inaccessible evidence supports a qualified candidate, not a verified
 calculation. Failure to find a method does not establish that none exists. An
 unfamiliar planning formula alone does not change the identifying design.
 
-Choose an applicable analytical calculation or a justified simulation of the
-intended analysis; neither is an automatic fallback or mandatory stage. Preserve
-uncertainty and dependence among planning inputs. Check numerical procedures
+Use a justified calculation or simulation of the intended analysis. Tell Lead
+whether it meets any decision threshold under the population, estimator and response
+assumptions. If only a benchmark was evaluated, return one finding naming
+what remains unknown for the primary analysis alongside the simpler method,
+number and assumptions. Keep variance inputs on their documented scale,
+distinguishing marginal from within-unit variation. For an entirely unobserved
+unit, specify what justifies borrowing across units, give defensible bounds
+or leave the affected inference open.
+Preserve uncertainty and dependence among planning inputs. Check numerical procedures
 against relevant limiting/known cases. Simulations retain generating assumptions,
 null calibration where relevant, Monte Carlo uncertainty and failed fits. A
 selected scenario or successful API call is not a general operating guarantee.
+Label estimates from a grid with the scenarios evaluated. Before claiming a
+bound over a continuous input range, justify that bound over the full allowed
+input set, including interior values that could determine it.
 [White et al. (2024)](https://doi.org/10.1093/ije/dyad134) describes simulation
 checks. A candidate optimum is conditional on its model and search space; a
 greedy search does not prove global optimality.

@@ -36,26 +36,76 @@ function number(value, digits, sign) {
   const normalized = Number(fixed) === 0 ? (0).toFixed(digits) : fixed;
   return sign && Number(normalized) > 0 ? "+" + normalized : normalized;
 }
+function intervalLevel(interval) {
+  return Number((interval.level * 100).toPrecision(12)) + "% interval";
+}
+function intervalEndpoints({ interval, digits, sign }) {
+  return "[" + number(interval.lower, digits, sign) + ", " + number(interval.upper, digits, sign) + "]";
+}
 function intervalText(quantity) {
   const interval = quantity.interval;
   if (!interval) return "Not supplied";
-  const level = Number((interval.level * 100).toPrecision(12));
-  return level + "% interval [" + number(interval.lower, quantity.digits, quantity.sign) + ", " +
-    number(interval.upper, quantity.digits, quantity.sign) + "] (" + interval.method + ")";
+  return intervalLevel(interval) + " " + intervalEndpoints(quantity) + " (" + interval.method + ")";
+}
+
+function renderTable(rows, layout, format) {
+  const first = rows[0];
+  const counts = layout === "counts";
+  const columns = [["Quantity", q => q.label]];
+  const notes = [];
+  let uncertaintyNote;
+
+  if (counts) {
+    for (const q of rows) {
+      demand(Number.isSafeInteger(q.value) && q.value >= 0 && !q.interval,
+        "Count tables require nonnegative safe integers without intervals: " + q.quantity_id);
+    }
+    columns.push(["Count", q => String(q.value)]);
+  } else {
+    columns.push(["Estimate", q => number(q.value, q.digits, q.sign)]);
+    const interval = first.interval;
+    if (layout === "compact" && rows.every(q => !q.interval)) {
+      uncertaintyNote = "Not supplied";
+    } else if (layout === "compact" && interval && rows.every(q =>
+      q.interval?.level === interval.level && q.interval.method === interval.method)) {
+      columns.push(["Uncertainty", intervalEndpoints]);
+      uncertaintyNote = intervalLevel(interval) + " (" + interval.method + ")";
+    } else {
+      columns.push(["Uncertainty", intervalText]);
+    }
+  }
+
+  for (const [field, heading] of [["units", "Units"], ["population", "Population"], ["comparison", "Comparison"]]) {
+    if (layout && rows.every(q => q[field] === first[field])) {
+      notes.push(heading + ": " + first[field]);
+    } else {
+      columns.push([heading, q => q[field]]);
+    }
+  }
+  if (uncertaintyNote) notes.push("Uncertainty: " + uncertaintyNote);
+
+  const headings = columns.map(([heading]) => heading);
+  const cells = q => columns.map(([, value]) => value(q));
+  const note = notes.join(" · ");
+  if (format === "html") {
+    // New layouts use LF throughout, as does verify's comparison of the marked block.
+    const escape = layout ? value => html(value).replace(/\r\n?/g, "\n") : html;
+    const caption = note ? "<caption>" + escape(note) + "</caption>\n" : "";
+    return "<table>\n" + caption +
+      "<thead><tr>" + headings.map(h => "<th scope=\"col\">" + h + "</th>").join("") + "</tr></thead>\n<tbody>\n" +
+      rows.map(q => "<tr>" + cells(q).map(c => "<td>" + escape(c) + "</td>").join("") + "</tr>").join("\n") + "\n</tbody>\n</table>";
+  }
+  return (note ? markdown(note) + "\n\n" : "") +
+    "| " + headings.join(" | ") + " |\n| " + headings.map(() => "---").join(" | ") + " |\n" +
+    rows.map(q => "| " + cells(q).map(markdown).join(" | ") + " |").join("\n");
 }
 function markers(block_id) { return { start: "<!-- cc-presentation:" + block_id + ":start -->", end: "<!-- cc-presentation:" + block_id + ":end -->" }; }
 function renderBlock(block, quantities, format) {
   const rows = block.quantity_ids.map(key => quantities.get(key));
   const escape = format === "html" ? html : markdown;
-  const cells = q => [q.label, number(q.value, q.digits, q.sign), intervalText(q), q.units, q.population, q.comparison];
   let body;
   if (block.kind === "table") {
-    const headings = ["Quantity", "Estimate", "Uncertainty", "Units", "Population", "Comparison"];
-    body = format === "html"
-      ? "<table>\n<thead><tr>" + headings.map(h => "<th scope=\"col\">" + h + "</th>").join("") + "</tr></thead>\n<tbody>\n" +
-        rows.map(q => "<tr>" + cells(q).map(c => "<td>" + escape(c) + "</td>").join("") + "</tr>").join("\n") + "\n</tbody>\n</table>"
-      : "| " + headings.join(" | ") + " |\n| " + headings.map(() => "---").join(" | ") + " |\n" +
-        rows.map(q => "| " + cells(q).map(escape).join(" | ") + " |").join("\n");
+    body = renderTable(rows, block.layout, format);
   } else {
     body = rows.map(q => {
       const label = format === "html" ? "<strong>" + escape(q.label) + "</strong>" : "**" + escape(q.label) + "**";
@@ -116,10 +166,14 @@ function render(spec, { baseDir = process.cwd() } = {}) {
   }
   const blockIds = new Set(), used = new Set();
   const blocks = spec.blocks.map(block => {
-    object(block, ["block_id", "kind", "quantity_ids"], ["block_id", "kind", "quantity_ids"], "block");
+    object(block, ["block_id", "kind", "quantity_ids", "layout"], ["block_id", "kind", "quantity_ids"], "block");
     demand(id(block.block_id) && !blockIds.has(block.block_id), "Block IDs must be unique plain identifiers.");
     blockIds.add(block.block_id);
     demand(["table", "headlines"].includes(block.kind), "Block kind must be table or headlines.");
+    if (Object.hasOwn(block, "layout")) {
+      demand(block.kind === "table" && ["compact", "counts"].includes(block.layout),
+        "Use layout only on a table, with value compact or counts.");
+    }
     demand(Array.isArray(block.quantity_ids) && block.quantity_ids.length > 0 && new Set(block.quantity_ids).size === block.quantity_ids.length,
       "Block quantity_ids must be nonempty and unique.");
     for (const key of block.quantity_ids) { demand(quantities.has(key), "Unknown quantity: " + key); used.add(key); }
@@ -143,7 +197,8 @@ function verify(spec, actual, options) {
     const starts = normalized.split(start).length - 1, ends = normalized.split(end).length - 1;
     demand(starts === 1 && ends === 1, "Missing or duplicated block: " + block.block_id);
     const from = normalized.indexOf(start), to = normalized.indexOf(end);
-    demand(from < to && normalized.slice(from, to + end.length) === block.content, "Actual labeled block differs from source-driven presentation: " + block.block_id);
+    const expectedContent = block.content.replace(/\r\n/g, "\n");
+    demand(from < to && normalized.slice(from, to + end.length) === expectedContent, "Actual labeled block differs from source-driven presentation: " + block.block_id);
   }
   return { ok: true, presentation_version: 1, artifact_sha256: sha256(actual), checked_blocks: expected.blocks.map(b => ({ block_id: b.block_id, sha256: b.sha256 })),
     checked_quantities: expected.quantities.map(q => q.quantity_id),

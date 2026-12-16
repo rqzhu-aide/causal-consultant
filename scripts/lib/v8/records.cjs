@@ -204,6 +204,26 @@ function resolveAt(loaded, ref, eventRef) {
   return copy(found);
 }
 
+// Organizational category edits preserve applicability only across an
+// uninterrupted chain with identical content and exact source identities.
+function questionVersion(loaded, record) {
+  const exact = value => value.ref === value.event_ref ? value.ref : value.ref + "@" + value.event_ref;
+  const signature = version => {
+    const { category, ...body } = version.body;
+    return canonical({ body, sources: references(body)
+      .map(ref => { const source = resolveAt(loaded, ref, version.event_ref); return exact(source); }).sort() });
+  };
+  const versions = loaded.entries.filter(entry => sequence(entry.id) <= sequence(record.event_ref))
+    .flatMap(definitions).filter(value => value.kind === "question" && value.ref === record.ref);
+  let anchor = record;
+  const expected = signature(record);
+  for (let index = versions.length - 2; index >= 0; index--) {
+    if (signature(versions[index]) !== expected) break;
+    anchor = versions[index];
+  }
+  return exact(anchor);
+}
+
 function overviewSource(loaded, binding) {
   object(binding, "overview binding", ["ref"], ["field"]);
   const field = binding.field || "statement";
@@ -556,4 +576,4 @@ function apply(state, entry, priorEntries) {
   return next;
 }
 
-module.exports = { FORMAT, TYPES, COLLECTIONS, emptyState, allocate, normalize, apply, resolve, resolveAt, definitions, references, pendingMessages, handling };
+module.exports = { FORMAT, TYPES, COLLECTIONS, emptyState, allocate, normalize, apply, resolve, resolveAt, definitions, references, pendingMessages, handling, questionVersion };

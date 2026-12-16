@@ -33,7 +33,24 @@ Before analysis, build or specify an analysis-ready dataset that preserves origi
 - pre-assignment covariates available for balance, ANCOVA, Lin adjustment, or CUPED
 - operational integrity: SRM, logging failures, peeking/sequential looks, multiple variants, guardrails, and novelty effects
 
-Represent one row per assignment unit unless repeated follow-up, clusters, or time-to-event outcomes require explicit long, clustered, or survival structure. Keep original assignment, available receipt/exposure, post-assignment exclusions, and outcome observation as separate fields.
+Represent one row per assignment unit unless repeated follow-up, clusters, or
+time-to-event outcomes require explicit long, clustered, or survival structure.
+Keep original assignment, available receipt/exposure, post-assignment exclusions,
+and outcome observation as separate fields. For clustered studies, specify whether
+the target averages people or clusters and how the primary estimator and its
+uncertainty match the target under the roster and allocation scheme. Check actual
+cluster sizes against planned enrollment. Verify person weighting and justify
+any claimed equivalence of individual and cluster-level adjustment. When sizes vary, explain how the
+actual contrast weights people or clusters across blocks and legal assignments, including
+how any arm-specific denominator depends on assignment. Explain how missing
+outcomes or whole-cluster loss affect weights and which assumptions link the
+comparison to the target. Derive any claimed exact finite-roster guarantee for
+the stated design, or limit an enumeration result to the roster and legal
+assignments evaluated. One counterexample can disprove a general guarantee.
+For model-based or large-sample arguments, state the basis and any limits from
+few independent clusters. Another averaging target can be a supporting comparison.
+Keep the requested primary target unless the researcher adopts a change under
+the existing scope contract.
 
 Facts that usually must be inspected, not merely assumed: assignment log or source, time zero, arm counts/allocation, analysis exclusions, missing outcomes, and cluster/block structure; inspect compliance/exposure by arm when available or essential to the selected estimand. If facts essential to that estimand cannot be verified, do not estimate that causal effect; recommend audit, repair, or planning-only work. Missing receipt data alone do not block an otherwise supported ITT, but prevent a receipt-effect/CACE analysis requiring those data and limit mechanism interpretation.
 
@@ -49,7 +66,18 @@ on design evidence, not attractive target results.
 - `estimand_twist`: consider reframing a broad treatment-effect request into an assignment-based contrast when appropriate; use CACE/LATE only for noncompliance or encouragement under IV assumptions; flag triggered-user, per-protocol, or receipt-based requests as needing a different target/assumption layer.
 - `diagnostic_twist`: prioritize SRM, assignment flow, pre-assignment balance, attrition/missingness, compliance/crossover, cluster/block checks, multiplicity inventory, or randomization inference depending on the decision.
 - `implementation_twist`: add ANCOVA, Lin adjustment, or CUPED for precision only with pre-assignment covariates; add cluster-aware/block-aware inference when design requires it; do not use flexible tools to repair broken assignment logic.
-- Clustered power planning: baseline precision gains need within/between-cluster covariance assumptions matched to the proposed analysis. A learner correlation alone does not justify multiplying the whole clustered variance by `1 - rho^2`. When unknown, show explicit conditional scenarios, including the unadjusted case.
+- Clustered power planning. Tie each scenario to the actual model or simulation
+  and identify material approximations to the proposed primary analysis. If the
+  advice depends on baseline adjustment, distinguish prediction of follow-up
+  differences between clusters from prediction within clusters. Justify any
+  single variance multiplier against that two-level covariance structure.
+  Name the headline scenario by its predictive assumption in the power result
+  and recommendation. Seek comparable paired historical baseline and follow-up
+  records when they could inform either relationship, allowing for differences
+  from the planned study. Treat prediction strength as an assumption when evidence
+  only describes the instrument, its reliability or baseline spread. When prediction
+  evidence is unavailable, vary relationships that could change the advice and
+  include an unadjusted comparison.
 - `fallback_twist`: if randomization cannot be verified or post-assignment selection breaks the target, use descriptive arm summaries, design audit, feasibility review, or future-experiment requirements instead of causal effect wording.
 
 ## Design Diagnostics
@@ -92,7 +120,7 @@ Never rescue these failures by calling the contrast an A/B test. Name the fallba
 - Pre-assignment precision adjustment: ANCOVA, Lin adjustment, or CUPED; keep unadjusted and adjusted ITT visible; use R `estimatr`, `fixest`, or Python `statsmodels`.
 - Blocked, stratified, paired, or unequal-probability assignment: include design terms or design-based inference; R `randomizr`, `estimatr`, `ri2`; custom Python randomization code when needed.
 - Cluster assignment or cluster dependence: cluster-level summaries, cluster-robust inference, or randomization inference; R `clubSandwich`, `estimatr`, `fixest`; Python `statsmodels` cluster covariance. Few clusters require caution.
-- Small or constrained experiments: randomization/permutation inference if the assignment mechanism is known; R `ri2`, `randomizationInference`; Python `scipy.stats.permutation_test` or custom resampling.
+- For a proposed randomization test, specify the statistic, null and handling of missing outcomes under the permitted assignments. Justify holding a sample or imputation fixed under that null. If assignment could affect observation, account for it in calibration or keep the inference provisional. Tools include R `ri2`, `randomizationInference`, Python `scipy.stats.permutation_test` and custom resampling.
 - Online A/B tests: SRM checks, exposure/triggering audit, guardrail inventory, CUPED/ANCOVA when eligible; use custom R/Python diagnostics plus regression tooling.
 - Noncompliance or encouragement: distinguish ITT from a requested CACE/LATE target. A receipt-effect analysis uses the IV frame with explicit IV assumptions; package cues for that later choice include R `estimatr::iv_robust` or IV packages and Python IV tooling. Do not add a receipt effect to an ITT-only plan.
 

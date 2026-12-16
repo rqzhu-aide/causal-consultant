@@ -15,11 +15,17 @@ execution and communication remain separate facts.
 | Target analysis | Concrete presented scope and later acceptance |
 | Durable report | Findings-bound offer and later selection |
 
-Target computation includes raw exposure-outcome contrasts, adjusted/subgroup
-effects, outcome-based target selection, treatment-rule learning and policy-value
-estimation. Calling it preliminary or descriptive does not change that boundary.
-Input distributions, keys, missingness and exposure-only support are audit
-diagnostics. Routine checks within accepted analysis need no further decision.
+Target computation includes observed outcome comparisons across treatment,
+eligibility, rollout or a proposed policy, including informal binned contrasts,
+adjusted/subgroup effects, outcome-based target selection, treatment-rule learning
+and policy-value estimation. A comparative or discontinuity effect of a proposed
+instrument on receipt is a first-stage result and target computation, not exposure-only support.
+Calling these preliminary or descriptive does not change that boundary.
+Keys, missingness, marginal distributions (including pooled outcome variation)
+and exposure-only support remain inspection. Harmless previews need no separate
+approval. If a preview incidentally exposes an outcome pattern, retain what was
+seen and its limits; do not pursue target contrasts without agreement. Routine
+checks within accepted analysis need no further decision.
 
 A bounded prospective size, power, precision or assurance calculation using
 explicit planning assumptions is feasibility work, including fitting the proposed
@@ -51,6 +57,15 @@ later reply that offers the scope.
 | `findings_refs` | Governing completed run, review or computed evidence IDs actually discussed; required for reports |
 | `supersedes`, optional | Earlier scope being replaced |
 
+The entire `assignment` can be omitted when its only fields would repeat the
+fixed role/operation and explicitly chosen execution designs. The utility derives
+design-worker execution with the supplied primary/additional designs for analysis,
+or report-writer reporting for a report. Supply the complete assignment when
+optional support/strategy fields are needed. Explicit partial or conflicting
+assignments are not repaired. Use `help submit --op scope --action analysis` or
+`--action report` for the current field shapes; these conveniences choose no
+science or permission.
+
 For reports, match each governing ID to the actual answer/findings item's
 `work_refs`, including earlier replies. Keep detailed source evidence in
 `basis_refs` and report `execution.evidence_refs`. Repair incomplete mappings
@@ -60,16 +75,40 @@ item to pass the check. Source ancestry alone does not establish discussion.
 The utility freezes exact basis versions and hashes available inputs. It expands
 dependencies including conditions, assumptions and source records. It does not
 choose scientific relevance or certify identification. Bind dependencies that
-could change applicability. Keep current governing records bound; use original
+could change applicability, including evidence defining a consequential unit,
+measurement or constructed quantity, not only the raw file locator. Resolve a
+meaning that materially changes modeling or interpretation before dependent work,
+or offer a defensible conditional scope. A documented coded calculation need not
+wait for a verbal label irrelevant to its meaning. No separate record for every
+column is required. Keep current governing records bound; use original
 messages for request provenance. Before freezing a scope, distinguish a question
 that supplies only prompt or communication history from an answer, remainder or
 source qualification that governs the work. Retain the former in the journal
 without adding it to a governing record's `basis_refs`; cite the original message
 and actual scientific support instead. Preserve the latter in its owning record
 and keep its substantive dependencies bound rather than dropping them to avoid
-staleness.
-Identical canonical updates keep their versions; material changes need reconciled
-terms rather than silent rebinding.
+staleness. If a descriptive deliverable is valid when the answer is known or
+unknown, state the uncertainty and its consequence in the selectable terms.
+Bind the supported uncertainty and claim boundary to the governing scientific
+evidence. Check the full frozen basis, including inherited dependencies. Keep
+the request for further information at its question owner when its disposition
+cannot change those terms.
+Record the later selection in its scope decision and the user's reported
+uncertainty in its own source record. Hold dependent work if a known answer is
+required. The [existing conditional-offer rule](#record-the-later-choice)
+governs resumption when the answer arrives. Revise the offer and obtain a new
+selection when the governing basis or substantive terms change.
+Identical canonical updates keep their versions. Record a new receipt or
+corroboration with its original message and any access limit. When it confirms
+an accepted premise without changing the support needed for validity or the
+chosen work, leave the frozen governing definition alone. A changed governing
+premise, source, input identity or interpretation needs reconciliation and any
+required new selection. If that change is uncertain, hold only the dependent
+work while establishing what the new source supports.
+An uninterrupted category-only question update preserves applicability when
+its content and exact support stay the same. A change to scientific meaning
+or sources still requires reconciliation. Replacing the exact evidence version
+used by the scope invalidates that basis just as replacing its current entity does.
 Precise actual-item sources keep their item locator and bind to the containing
 reply entry; the utility supplies these bindings from `basis_refs`.
 
@@ -97,7 +136,9 @@ if needed. One `decision` names:
 
 - `user_message`: original source entry or entries.
 - `scope`: immutable scope entry.
-- `actual_reply` and `item`: recorded reply and its actual option label, such as N1.
+- `actual_reply` and `item` identify the recorded reply and the actual option.
+  Use its unique label, such as `N1`, or `items/<index>` for an unlabeled
+  option. The index is zero-based in the full recorded `items` array.
 - `choice`: accept, defer, decline or withdraw.
 - `reason`: consequential meaning and conditions.
 
@@ -119,6 +160,14 @@ For "Yes, but explain the assumptions first", preserve clear acceptance, save th
 question and choose Lead-only work now. A result-dependent question can use
 after_work and be answered at closeout. Do not turn every question into a new
 approval round.
+
+An explicitly conditional offer can retain the user's selection when the
+researcher supplies exactly the condition it stipulated. Record the supported
+[scope resolution](memory-records.md#scope-prerequisite-resolutions) in the same
+handling save as the answer or acceptance. Its source bindings remain live so
+a later correction can stop dependent work. Preserve acceptance and explain the
+hold when a contrary or incomplete answer leaves the original work ineligible.
+Changing the target, method, input identity or interpretation requires revised terms.
 
 ## Starting, continuing and changing focus
 
@@ -145,6 +194,13 @@ analysis input with `deferred_release: true` and no offered hash. State its
 identity and role publicly. Available inputs are hashed normally. The utility
 hashes and snapshots released bytes before computation. This does not authorize
 replacement of available inputs or use of a different dataset.
+
+When the anticipated file arrives on the accepted terms, record delivery in the
+new message's handling or a separate sourced evidence record. Run start binds
+the released bytes. Do not revise a governing access condition or scientific
+assumption merely to append receipt. Material changes to input identity,
+population, target or access conditions still require reconciliation under the
+existing scope rules; preserve acceptance history and stale-basis checks.
 
 ## Actual-message repair
 

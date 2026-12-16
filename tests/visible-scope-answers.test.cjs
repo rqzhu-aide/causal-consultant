@@ -47,7 +47,7 @@ function rejected(root, input, code) {
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), before, "A rejected scope answer must not append or consume the request.");
 }
 
-test("v9 golden replies preserve historical bytes and hashes after the v10 default", () => {
+test("v9 golden replies preserve historical bytes and hashes after adopting newer renderers", () => {
   assert.equal(historicalV9.source_sha256, "aff5f18d5948ec7d12de23026da6c278c7419f344b125250fc943763cdcf1708");
   for (const fixture of historicalV9.cases) {
     const before = structuredClone(fixture.exchange), text = renderExchange(fixture.exchange);
@@ -55,16 +55,20 @@ test("v9 golden replies preserve historical bytes and hashes after the v10 defau
     assert.equal(sha256(text), fixture.sha256);
     assert.deepEqual(fixture.exchange, before);
   }
-  assert.equal(RENDERER, "lead-markdown-v10");
+  assert.ok(store.capabilities().renderers.includes(RENDERER));
   assert.ok(store.capabilities().capabilities.includes("visible-scope-answers-v1"));
 });
 
-test("requested complete scope terms appear once in a typed answer and its short selectable option points to that item", t => {
+for (const [version, renderer, answerLabel] of [
+  ["current default", undefined, "A1"],
+  ["historical v10", "lead-markdown-v10", "1"]
+]) test(`${version}: requested complete scope terms appear once in a typed answer and its short selectable option points to that item`, t => {
   const root = project(t), offer = f.prepareScope(root, plan()), input = draft(root, offer);
+  if (renderer) input.exchange.renderer = renderer;
   input.exchange.response.next_steps.push({ option_id: "discuss", kind: "discussion", actor: "consultant", label: "Discuss the evidence limits", scope: "Clarify the remaining uncertainty before choosing work.", basis_refs: [] });
   const originalScope = fs.readFileSync(path.join(root, "scopes", offer.scope.scope_id, "scope.json"));
   const receipt = author.submit(root, input), saved = store.readJournal(root).events.at(-1).payload.exchange;
-  assert.equal(receipt.renderer, RENDERER);
+  assert.equal(receipt.renderer, renderer || RENDERER);
   const [answer, option, alternate] = receipt.response_items;
   assert.equal(answer.kind, "answer");
   assert.equal(answer.scope_ref, offer.scope.scope_id);
@@ -72,7 +76,7 @@ test("requested complete scope terms appear once in a typed answer and its short
   assert.ok(visibleWords(answer.text) > 50);
   assert.ok(visibleWords(option.text) <= 50);
   assert.deepEqual(receipt.response_diagnostics.filter(item => item.rule === "public_item_words").map(item => [item.item_kind, item.review_request]), [["answer", true]]);
-  assert.ok(option.text.endsWith("Use the complete scope in [1] under [To answer your question]."));
+  assert.ok(option.text.endsWith(`Use the complete scope in [${answerLabel}] under [To answer your question].`));
   assert.equal(alternate.text, "Discuss the evidence limits\n\nClarify the remaining uncertainty before choosing work.");
   const answerSection = receipt.rendered_response.split("[Next steps]")[0], optionSection = receipt.rendered_response.split("[Next steps]")[1];
   for (const term of Object.values(offer.scope.public_scope).flat()) {
@@ -96,8 +100,8 @@ test("requested complete scope terms appear once in a typed answer and its short
   assert.deepEqual(store.context(root, { focus_refs: ["question-detail"], limit: 1 }).views.work.exchanges.find(item => item.exchange_id === receipt.exchange_id).response_items, receipt.response_items);
 });
 
-test("ordinary complete offers retain the v9 bytes when no scope answer is present", t => {
-  const root = project(t), offer = f.prepareScope(root, plan());
+test("historical v10 ordinary complete offers retain the v9 bytes when no scope answer is present", t => {
+  const root = project(t), offer = f.prepareScope(root, plan(), { renderer: "lead-markdown-v10" });
   const saved = store.readJournal(root).events.find(event => event.payload.exchange?.exchange_id === offer.exchange_ref).payload.exchange;
   assert.equal(renderExchange(saved), renderExchange({ ...saved, renderer: "lead-markdown-v9" }));
   const option = responseItems(saved).find(item => item.kind === "option");
@@ -143,11 +147,11 @@ test("two requested scopes have separate complete answers and independently sele
   assert.deepEqual(answers.map(item => item.scope_ref), [whole.scope.scope_id, narrow.scope.scope_id]);
   for (const [index, offer] of [whole, narrow].entries()) {
     for (const term of Object.values(offer.scope.public_scope).flat()) assert.ok(answers[index].text.includes(term), term);
-    assert.ok(options[index].text.endsWith(`Use the complete scope in [${index + 1}] under [To answer your question].`));
+    assert.ok(options[index].text.endsWith(`Use the complete scope in [A${index + 1}] under [To answer your question].`));
     assert.ok(visibleWords(options[index].text) <= 50);
   }
   const delivery_ref = f.deliver(root, receipt.exchange_id, "alternatives");
-  const accepted = f.acceptScope(root, { ...narrow, exchange_ref: receipt.exchange_id, option_id: "narrow", delivery_ref }, { user_text: "Proceed with [2] under Next steps using its complete age-stratum terms." });
+  const accepted = f.acceptScope(root, { ...narrow, exchange_ref: receipt.exchange_id, option_id: "narrow", delivery_ref }, { user_text: "Proceed with [N2] under Next steps using its complete age-stratum terms." });
   assert.throws(() => runs.start(root, { ...f.ids(root, "event-wrong-start"), run_id: "wrong-analysis", plan: { ...accepted, scope_ref: whole.scope.scope_id } }), error => ["SCOPE_MISMATCH", "INVALID_AUTHORIZATION", "ASSIGNMENT_MISMATCH"].includes(error.code));
   assert.equal(runs.start(root, { ...f.ids(root, "event-narrow-start"), run_id: "narrow-analysis", plan: accepted }).ok, true);
 });
@@ -199,10 +203,10 @@ test("one scope cannot acquire multiple answer items, and the generated pointer 
   input.interpretation.components.unshift({ ...input.interpretation.components[0], user_question_ref: "question-first", meaning: "Clarify generalization." });
   input.exchange.response.user_questions.unshift({ question_ref: "question-first", text: "Will this generalize?", answer: "Only to the documented study cohort.", status: "answered", basis_refs: ["user-detail"] });
   const receipt = author.submit(root, input);
-  assert.ok(receipt.response_items.find(item => item.kind === "option").text.endsWith("Use the complete scope in [2] under [To answer your question]."));
+  assert.ok(receipt.response_items.find(item => item.kind === "option").text.endsWith("Use the complete scope in [A2] under [To answer your question]."));
   const saved = store.readJournal(root).events.at(-1).payload.exchange;
   const reordered = structuredClone(saved); reordered.response.user_questions.reverse();
-  assert.ok(responseItems(reordered).find(item => item.kind === "option").text.endsWith("Use the complete scope in [1] under [To answer your question]."));
+  assert.ok(responseItems(reordered).find(item => item.kind === "option").text.endsWith("Use the complete scope in [A1] under [To answer your question]."));
   assert.equal(renderExchange(saved), receipt.rendered_response);
 });
 
@@ -232,7 +236,7 @@ test("scope selection still requires the actual complete delivered exchange befo
   const actual = f.state(root).deliveries.find(item => item.delivery_id === delivery_ref);
   assert.equal(actual.observed_response_sha256, receipt.response_sha256);
   assert.equal(fs.readFileSync(path.join(root, actual.source_ref), "utf8"), receipt.rendered_response);
-  const accepted = f.acceptScope(root, { ...offered, delivery_ref }, { user_text: "Proceed with [1] under Next steps and the complete scope in [1] under To answer your question." });
+  const accepted = f.acceptScope(root, { ...offered, delivery_ref }, { user_text: "Proceed with [N1] under Next steps and the complete scope in [A1] under To answer your question." });
   const started = runs.start(root, { ...f.ids(root, "event-start-selected"), run_id: "selected-analysis", plan: accepted });
   assert.equal(started.ok, true);
   assert.equal(f.state(root).runs.find(item => item.run_id === "selected-analysis").authorization_binding.scope_ref, offer.scope.scope_id);

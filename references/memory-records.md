@@ -29,8 +29,8 @@ assessment or consequential correction retains its own attribution.
 
 ## Record field conventions
 
-Submit `{"at":"<state_token>","op":"<type>",...content}`. Do not author the
-journal envelope, timestamp or hashes. The utility stores one immutable entry
+Submit `{"at":"<state_token>","op":"<type>",...content}`. The utility supplies
+the journal envelope, timestamp and integrity hashes. It stores one immutable entry
 per committed line and assigns its local `eN` identity. The initial header has
 head `e0` and supplies the case/format identity.
 
@@ -46,11 +46,9 @@ Short references are case-local. Preserve case identity when sharing them outsid
 the case. Display A/Q/N labels are positions within one reply, not record IDs.
 Keep actual labels and ordering even when the sent reply was malformed.
 
-For a new mutable record, omit `entity`; optionally supply `as: "name"` and use
-`@name` in reference fields in the same request. Use the returned ID for later
-updates. Reserved `@entry` names this request's immutable entry, for example
-when a decision also selects itself as the authorization for work. It is not a
-new entity alias and cannot be reassigned.
+Use the [identity and alias rules](authoring.md#identities-and-updates) for new
+records, continued entities and request-local aliases. Reserved `@entry` is this
+immutable entry, not a new entity alias.
 
 ### Entry types
 
@@ -62,7 +60,7 @@ new entity alias and cannot be reassigned.
 | `scope` | `action`, shared `terms`, `assignment`, execution-only `execution`, selected `basis_refs`, report `findings_refs` when applicable |
 | `decision` | `user_message`, `actual_reply`, actual `item`, immutable `scope`, `choice`; material conditions/direction when needed |
 | `review` | `responds_to`, `summary`, `assignment`, `question_addressed`, `work_performed`, `findings`; `work_refs` for assessed runs, relevant sources/limits/proposed changes |
-| `reply_prepared` | `responds_to`, typed `response`; utility supplies the current renderer when omitted |
+| `reply_prepared` | `responds_to`, typed `response` with the opening paragraph in `response.status`. Omit the renderer for new replies. |
 | `reply_recorded` | Actual `source`, ordered `items`, `prepared` when known, ordinary `before_user` anchor, optional same-reply links |
 | `correction` | `reason`, `corrects_refs`, justified replacement updates and their sources |
 
@@ -73,11 +71,24 @@ atomically. Several immutable scopes or replies use separate entries.
 
 ## Incoming user sources
 
-`user_message` retains original words once. `source` is an attributable locator
+`user_message` retains the incoming text once, including an inline file notice
+when it was part of the received text. `source` is an attributable locator
 string, or `{locator, kind?, native_id?, sent_at?}` using only available metadata.
 `complete` is a boolean, not an assurance that the message was understood.
 An attachment-only message may have empty text with its attachment references.
 Do not mark a partial excerpt complete or substitute a summary for the source.
+
+Use `attachments` for files attributable to this turn through separately supplied
+attachment metadata or a host notice identifying delivered files. Use an inline
+notice when the host's delivery context attributes it to this message, even if
+there is no separate metadata. Record `{path, sha256}` using the exact attachment
+path and a digest from trusted capture metadata or from verified, accessible bytes
+of that file. Use an absolute path when the host's relative path is rooted outside the
+case. Retain the available locator when identity cannot be verified. Keep a
+conflicting digest as evidence and flag it in handling. A copied notice, casual
+filename mention, unrelated workspace file or later delivery does not establish
+this turn's attachments. File receipt describes availability. Work permission
+comes from the researcher's words and its decision record.
 
 Save the new source before recording the previous actual reply, so a recording
 failure cannot lose incoming input. Facts derived from that source cite its eN
@@ -103,6 +114,10 @@ the complete changed definition, not a field patch. Omitted entities remain
 unchanged; omitted fields in a replacement are not automatically carried over.
 Preserve their required qualifications and sources. The utility gives new
 entities the listed prefix and projects them under the familiar collection IDs.
+Focused `current_definitions` supplies these exact saved updates with current
+references and inclusion reasons, alongside historical source records. It does
+not recommend edits or resolve questions. Submit only justified changed complete
+definitions, preserving still-valid support and remainders.
 
 | Update `kind` | Prefix / project collection | Required content besides kind/entity |
 |---|---|---|
@@ -142,10 +157,13 @@ their exact defining versions mechanically.
 - User-context kinds: `preference`, `constraint`, `communication`,
   `domain_expertise`, `statistical_expertise`; statuses: `current`, `superseded`;
   optional `supersedes`. Use `communication` for explanation depth, terminology,
-  tone, length and document presentation; `preference` for substantive priorities
+  tone, length, audience and artifact format; `preference` for substantive priorities
   or choices; `constraint` for restrictions on possible or permitted work.
   Retain stated versus tentative meaning in the sourced statement. Unknown
-  expertise stays unknown. Change only on clear new evidence. Older generic
+  expertise stays unknown. Save an explicit communication change during ordinary
+  handling, stating its scope in `statement`; also retain a simultaneous question
+  and any required deliverable terms in their own records. It authorizes no work.
+  Change only on clear new evidence. Older generic
   preferences remain valid; classify their meaning only from their sources,
   not by mechanically guessing from prose or treating missing classification as
   absence of a preference.
@@ -192,7 +210,7 @@ not priority, who asked, or a required conversation sequence.
 | `analysis_modeling` | Distinguishing defensible analytic or modeling options |
 | `precision_feasibility` | Sample size, independent units, precision, cost or implementation |
 | `interpretation_alternatives` | Claim interpretation or useful changes to population, outcome or scope |
-| `others` | A useful purpose outside these categories, including discussion preferences |
+| `others` | A useful question outside these categories, such as how to discuss a result; a stated presentation preference also belongs in user context |
 
 Choose the main purpose when several apply; preserve secondary connections in
 existing text or reason. `others` is an explicit choice, never a default for a
@@ -215,11 +233,15 @@ Consultant questions may carry:
 ```
 
 Partial answers remain `open`, with known support and the exact remainder.
-`answered` requires supporting references and empty `remaining`. A retired
-request can retain an unresolved scientific unknown, with its reason and
-consequences. Record unavailability or refusal so the next turn does not repeat
-the same request without an attainable new source. Closing or reducing a
-remainder needs additional support or an explicit sourced correction.
+Use `answered` only when supporting references establish the requested meaning and
+`remaining` is empty; empty `remaining` alone does not establish an answer. Enough
+information to proceed, a completed report, or a decision that a detail is unnecessary
+does not supply that answer. If the request no longer needs to be pursued, use `retired`
+with its reason and any unresolved scientific remainder and consequence; retain `open`
+when an attainable answer still matters. Record the scope of unavailability or refusal
+so the next turn does not repeat the same request without an attainable new source.
+Reducing the scientific remainder requires additional support or an explicit sourced
+correction.
 
 Preserve the existing user-question contract: use `status`, `reason`, sources and
 prepared/actual answer evidence. Do **not** put `resolution` on a user-origin
@@ -227,6 +249,62 @@ question. For a partial answer keep it open and retain the unresolved meaning in
 its reason and sourced reply. A common structured support/remainder schema for
 user questions remains deferred. Withdrawal requires the user's distinct source;
 changing topic does not withdraw a pending question.
+
+## Scope prerequisite resolutions
+
+A named `before_work` question on a handling direction with `scope_ref`
+holds that scope across unrelated work and pauses. The brief retains the
+accepted terms and outstanding questions. For an older unscoped hold, retrieve
+the original source before assigning its affected scope when that is ambiguous.
+Record that recovery in a sourced `correction` naming the hold in
+`corrects_refs`, with the same named `before_work` question and explicit
+`scope_ref` in `next_action`.
+Question status alone does not settle the effect on the accepted analysis.
+
+When supported information makes the original work eligible, include optional
+`scope_resolutions` in the ordinary `knowledge`, `interpretation`,
+`decision` or `correction` save. This is a scientific adoption by the Lead.
+Keep contrary facts and unresolved remainders without a fulfillment claim.
+
+Each item requires `scope_ref`, the original exact `question_ref`,
+`answer_ref` for the same now-answered question, nonempty `basis_refs`,
+and `reason` explaining why the unchanged work can proceed. The answer needs
+support and an empty remaining prerequisite. The utility freezes the answered
+version and its support chain in `basis_versions`. Updating the question and
+recording the resolution can happen in the same handling save.
+
+If the original scope bound that question, also supply `condition` quoting the
+condition in the offered terms, and `actual_reply` and `item` identifying
+the actual option that carried it. The utility binds that mapping as
+`offer_binding`. This narrow exception permits the offered condition to be
+fulfilled while keeping the scope, selection and other governing facts intact.
+The assistant must establish that the observed fact actually fulfills the
+condition. Identical wording or an answered status cannot make that judgment.
+Later changes to the answer, support, fulfillment judgment or actual offer
+require reconciliation before dependent work.
+
+```json
+{
+  "scope_resolutions": [{
+    "scope_ref": "e12",
+    "question_ref": "q3@e9",
+    "answer_ref": "q3",
+    "basis_refs": ["e25"],
+    "reason": "The dated register establishes the condition stated in the selected offer.",
+    "condition": "Eligible only if adoption began on the stated date",
+    "actual_reply": "e24",
+    "item": "N1"
+  }]
+}
+```
+
+A question introduced after selection can resolve its recorded scope hold with
+the same fields, omitting `condition`, `actual_reply` and `item` when the
+question was outside the original frozen basis. The run retains resolution
+references and the confirming support alongside the original scope bindings.
+An independent explanation, inspection or work on another scope can proceed
+while this scope is held. Failure, abandonment and exact committed retries
+remain available.
 
 ## Answer resolution and communication
 
@@ -251,7 +329,9 @@ when present, and supported `question_ref`, `scope_ref`, `work_refs` or
 `answer_status`. Actual reply recording does not repair a wrong sent claim;
 a visible correction is a new reply. Genuine
 capture determines text, while the assistant supplies its supported mappings.
-See [delivery](delivery.md) for optional capture and reconciliation.
+Generated headings and role markers stay outside item text, as defined in
+[delivery](delivery.md); full captures remain unchanged. That reference also
+covers optional capture and reconciliation.
 
 ## Target and boundary updates
 
@@ -261,6 +341,7 @@ binds to canonical source fields instead of requiring a second authored target:
 ```json
 "overview": {
   "causal_target": {"ref": "@target", "field": "statement"},
+  "intended_use": {"ref": "@reporting_choice"},
   "current_claim_boundary": {"ref": "d2"}
 }
 ```
@@ -272,9 +353,26 @@ current entity binding follows its later definition; an exact `d1@e2` binding
 stays at that version until deliberately changed. The utility copies the field
 and keeps its provenance; it does not infer a new scientific summary.
 
-Changing the current target does not erase the original request or make existing
-work answer the new question. Reconcile affected assumptions, routes, findings,
-scope and claims. Do not put a progress narrative into the scientific overview.
+Use `objective` for the original research goal, `causal_target` for the supported
+scientific question and `intended_use` for the decision or purpose the evidence
+will inform. Bind a chosen briefing framing to its sourced reporting decision.
+Keep unanswered parts of the original goal visible when the selected work is
+narrower. The question record carries deferred scientific choices. The actual
+reply, scope decision and run records carry the offer, selection and progress.
+Purpose statements describe the question and use without duplicating those statuses.
+
+When a saved Purpose field carries a stale status or qualification, correct its
+current bound source in the handling save. If the field binds a historical
+version or its source is frozen into unchanged accepted terms, rebind the field
+to a separate supported statement and preserve the frozen definition. For
+example, if the audience has been named, bind Audience to the new sourced
+statement and record the scoped communication preference. Active project
+context can also appear independently in Purpose. Correct any separate stale
+audience statement at its owner. If that statement governs accepted work still
+to be performed, preserve its frozen definition and reconcile the displayed
+context at the next ordinary save where the change leaves the agreed work valid.
+Keep any broader unresolved question. Reconcile assumptions, routes, findings,
+scope and claims when the scientific target itself changes.
 
 ## Result conditions
 
@@ -372,13 +470,8 @@ Use [memory reading](memory.md#reading) for brief, exact and focused reads. Exac
 reads return definitions, not a silently substituted current version. Expand
 sources and applicable conditions when the next decision requires them.
 
-No-op entity updates preserve versions. A wholly empty knowledge change may
-return `no_op: true` without a new entry. Original intake, actual observation or
-decision is not discarded merely because its words resemble older content.
-Exact committed retries identify the original operation; export repair does not
-repeat it. See [recovery](memory.md#recovery) for current-head and no-op handling.
-
-The utility replays the authoritative journal before comparing generated files.
-A successful commit survives project/brief/index export failure. Historical v7
+See [recovery](memory.md#recovery) for unchanged-definition versions, no-op and
+exact retry behavior, authoritative journal replay and committed export repair.
+Historical v7
 records retain their original parser, IDs, renderers and artifacts through the
 [v7 contract](v7/memory-records.md); no in-place migration is implied.

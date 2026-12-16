@@ -42,19 +42,19 @@ function writingFeedback(state, payload) {
 // never establish an exception, change content or block save. A review marker
 // asks the lead to assess the user's request or the necessity of public terms.
 function responseFeedback(exchange, { optionLimit } = {}) {
-  if (!require("./exchanges.cjs").FOUR_SECTION_RENDERERS.includes(exchange?.renderer)) return {};
-  const { responseItems, visibleWords, authoredStructure } = require("./response-layout.cjs");
-  const diagnostics = [], items = responseItems(exchange), v11 = exchange.renderer === "lead-markdown-v11";
+  const { responseItems, visibleWords, authoredStructure, isFourSectionRenderer, isLabeledRenderer } = require("./response-layout.cjs");
+  if (!isFourSectionRenderer(exchange?.renderer)) return {};
+  const diagnostics = [], items = responseItems(exchange), labeled = isLabeledRenderer(exchange.renderer);
   for (const item of items) {
     const location = { path: "payload.exchange." + item.source_path, section: item.section,
-      position: item.position, ...(v11 ? { display_label: item.display_label } : {}), item_kind: item.kind };
+      position: item.position, ...(labeled ? { display_label: item.display_label } : {}), item_kind: item.kind };
     const count = visibleWords(item.text);
-    if ((item.position !== null || v11 && item.kind === "summary") && count > RESPONSE_ITEM_BUDGETS.normal) {
-      const option = v11 && item.kind === "option" && exchange.response.next_steps.find(option => option.option_id === item.option_id);
+    if ((item.position !== null || labeled && item.kind === "summary") && count > RESPONSE_ITEM_BUDGETS.normal) {
+      const option = labeled && item.kind === "option" && exchange.response.next_steps.find(option => option.option_id === item.option_id);
       const fullScope = option?.scope_ref && option.proposal
         && !items.some(answer => answer.kind === "answer" && answer.scope_ref === option.scope_ref);
       const maximum = item.kind === "option" && optionLimit !== undefined ? optionLimit
-        : v11 && item.kind === "answer" ? RESPONSE_ITEM_BUDGETS.requested_answer
+        : labeled && item.kind === "answer" ? RESPONSE_ITEM_BUDGETS.requested_answer
         : fullScope ? RESPONSE_ITEM_BUDGETS.necessary_scope : null;
       diagnostics.push({ ...location, rule: "public_item_words", words: count, budget: RESPONSE_ITEM_BUDGETS.normal,
         ...(item.kind === "answer" ? { review_request: true } : {}),

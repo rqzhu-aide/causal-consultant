@@ -57,7 +57,7 @@ test("brief separates a reconciled incoming action from Lead's prepared and obse
   assert.match(directionCard(brief), /Latest incoming turn/);
   assert.match(directionCard(brief), /Proposed next direction, not a user selection or permission to execute/);
   assert.match(directionCard(brief), /"status":"unobserved"/);
-  assert.match(directionCard(brief), /"record_id":"exchange-capacity"/);
+  assert.match(directionCard(brief), /"context":\{"mode":"record","records":\[\{"record_ref":"exchange-capacity"\}\]\}/);
   // Displaying a saved next direction cannot repair an omitted semantic update.
   assert.equal(f.state(root).consultation.primary_uncertainty, "The number of seats is unknown.");
   f.deliver(root, "exchange-capacity", "capacity");

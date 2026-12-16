@@ -31,6 +31,244 @@ function fixture(t, format = "html") {
   return { root, spec, config: { baseDir: root } };
 }
 
+function countFixture(t, format) {
+  const result = fixture(t, format), { root, spec } = result;
+  const bytes = JSON.stringify({ count: 450, zero: 0, maximum: Number.MAX_SAFE_INTEGER,
+    negative: -1, fractional: 1.5, unsafe: Number.MAX_SAFE_INTEGER + 1, bounds: [400, 500] });
+  fs.writeFileSync(path.join(root, "counts.json"), bytes);
+  spec.sources = [{ source_id: "counts", path: "counts.json", sha256: sha256(bytes) }];
+  spec.quantities = ["count", "zero", "maximum"].map((key, index) => {
+    const quantity = { ...spec.quantities[0], quantity_id: key, label: "Observed " + key,
+      source_id: "counts", value: "/" + key, digits: index + 2 };
+    delete quantity.interval;
+    return quantity;
+  });
+  spec.blocks = [{ block_id: "values", kind: "table", quantity_ids: ["count", "zero", "maximum"] }];
+  return result;
+}
+
+function tableParts(content, format) {
+  if (format === "html") return {
+    note: content.match(/<caption>([\s\S]*?)<\/caption>/)?.[1] || "",
+    headings: [...content.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(match => match[1]),
+    rows: [...content.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].filter(match => match[1].includes("<td>"))
+      .map(match => [...match[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map(cell => cell[1]))
+  };
+  const lines = content.split("\n"), tables = lines.filter(line => line.startsWith("| "));
+  const cells = line => line.slice(2, -2).split(" | ");
+  return { note: lines[1].startsWith("| ") ? "" : lines[1], headings: cells(tables[0]), rows: tables.slice(2).map(cells) };
+}
+
+test("legacy HTML and Markdown tables and headlines retain their original complete-block hashes", t => {
+  // Captured from the actual pre-layout library and this unchanged fixture.
+  const hashes = {
+    html: ["e7246dac993f8a342034ee69e077e645412c6a3849ae2965baf20a9b6d873c53", "4f192e638a957814bd846e869ea7b3b30bec62d38af02e9919e95464d6bfdbfc"],
+    markdown: ["b5093b1160669113955305d14eee384da170861af5416eaae010786df3eb4503", "916fdd2c8b80ccd57892082af063714dfc3c50d4df7e3033c904e6688890d864"]
+  };
+  for (const format of Object.keys(hashes)) {
+    const { spec, config } = fixture(t, format), result = render(spec, config);
+    assert.deepEqual(result.blocks.map(block => sha256(block.content)), hashes[format]);
+    assert.deepEqual(result.blocks.map(block => block.sha256), hashes[format]);
+    assert.equal(verify(spec, result.fragment, config).ok, true);
+  }
+});
+
+test("opt-in layouts factor only exactly shared fields, preserve row order and handle a single row", t => {
+  const fields = ["units", "population", "comparison"], labels = ["Units", "Population", "Comparison"];
+  for (const format of ["html", "markdown"]) for (const layout of ["compact", "counts"]) {
+    for (const shared of [[], ["units"], ["units", "population"], fields, "single"]) {
+      const { spec, config } = layout === "counts" ? countFixture(t, format) : fixture(t, format);
+      if (shared === "single") spec.quantities = spec.quantities.slice(0, 1);
+      for (const key of fields) spec.quantities[0][key] = "Selected " + key;
+      if (shared !== "single") for (const [index, quantity] of spec.quantities.entries()) for (const key of fields) {
+        quantity[key] = spec.quantities[0][key] + (index && !shared.includes(key) ? " " : "");
+      }
+      spec.blocks = [{ block_id: "values", kind: "table", layout,
+        quantity_ids: spec.quantities.map(quantity => quantity.quantity_id).reverse() }];
+      const table = render(spec, config).blocks[0], { note, headings, rows } = tableParts(table.content, format);
+      const common = shared === "single" ? fields : shared;
+      assert.deepEqual(headings, ["Quantity", layout === "counts" ? "Count" : "Estimate",
+        ...(layout === "compact" ? ["Uncertainty"] : []), ...labels.filter((_, index) => !common.includes(fields[index]))]);
+      assert.deepEqual(rows.map(row => row[0]), [...spec.quantities].reverse().map(quantity => quantity.label));
+      for (const [index, key] of fields.entries()) {
+        assert.equal(note.includes(labels[index] + ": "), common.includes(key));
+        if (common.includes(key)) assert.ok(note.includes(labels[index] + ": " + spec.quantities[0][key]));
+        else assert.deepEqual(rows.map(row => row[headings.indexOf(labels[index])]), [...spec.quantities].reverse().map(quantity => quantity[key]));
+      }
+      assert.ok(rows.every(row => row.length === headings.length));
+      const positions = labels.filter((_, index) => common.includes(fields[index])).map(label => note.indexOf(label + ": "));
+      assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+      if (layout === "compact") assert.ok(note.indexOf("Uncertainty: ") > (positions.at(-1) ?? -1));
+      if (!note) assert.ok(!table.content.includes("<caption>"));
+      assert.equal(verify(spec, table.content, config).ok, true);
+    }
+  }
+});
+
+test("compact shared intervals retain endpoints and source metadata inside the existing envelopes", t => {
+  for (const format of ["html", "markdown"]) {
+    const { spec, config } = fixture(t, format), legacy = render(spec, config);
+    spec.blocks[0].layout = "compact";
+    const result = render(spec, config), { note, headings, rows } = tableParts(result.blocks[0].content, format);
+    assert.deepEqual(result.sources, legacy.sources);
+    assert.deepEqual(result.quantities, legacy.quantities);
+    assert.deepEqual(Object.keys(result), Object.keys(legacy));
+    assert.deepEqual(Object.keys(result.blocks[0]), Object.keys(legacy.blocks[0]));
+    assert.equal(result.blocks[1].content, legacy.blocks[1].content);
+    assert.deepEqual(headings, ["Quantity", "Estimate", "Uncertainty", "Comparison"]);
+    assert.match(note, /Uncertainty: 95% interval.*stratified percentile bootstrap/);
+    assert.equal((result.blocks[0].content.match(/stratified percentile bootstrap/g) || []).length, 1);
+    assert.equal(rows[0][2], format === "html" ? "[+1.52, +1.98]" : "\\[\\+1.52, \\+1.98\\]");
+    assert.equal(rows[1][2], format === "html" ? "[0.60, 0.96]" : "\\[0.60, 0.96\\]");
+    const checked = verify(spec, result.fragment, config);
+    assert.deepEqual(checked.checked_blocks, result.blocks.map(({ block_id, sha256 }) => ({ block_id, sha256 })));
+    assert.deepEqual(checked.checked_quantities, ["rule_value", "gain"]);
+    assert.equal(checked.artifact_sha256, sha256(result.fragment));
+    assert.equal(checked.presentation_version, legacy.presentation_version);
+  }
+});
+
+test("compact mixed interval methods, levels and availability remain attached to their rows", t => {
+  for (const format of ["html", "markdown"]) for (const changed of ["method", "level", "absent"]) {
+    const { spec, config } = fixture(t, format);
+    spec.blocks[0].layout = "compact";
+    if (changed === "absent") delete spec.quantities[1].interval;
+    else spec.quantities[1].interval[changed] = changed === "method" ? "profile likelihood" : .9;
+    const { note, headings, rows } = tableParts(render(spec, config).blocks[0].content, format);
+    assert.ok(headings.includes("Uncertainty"));
+    assert.ok(!note.includes("Uncertainty: "));
+    assert.match(rows[0][2], /95% interval.*stratified percentile bootstrap/);
+    if (changed === "absent") assert.equal(rows[1][2], "Not supplied");
+    else assert.match(rows[1][2], changed === "method" ? /95% interval.*profile likelihood/ : /90% interval.*stratified percentile bootstrap/);
+    assert.equal(verify(spec, render(spec, config).fragment, config).ok, true);
+  }
+});
+
+test("compact tables with no intervals state absence once and omit the uncertainty column", t => {
+  for (const format of ["html", "markdown"]) {
+    const { spec, config } = fixture(t, format);
+    for (const quantity of spec.quantities) delete quantity.interval;
+    spec.blocks[0].layout = "compact";
+    const content = render(spec, config).blocks[0].content, { note, headings, rows } = tableParts(content, format);
+    assert.ok(note.includes("Uncertainty: Not supplied"));
+    assert.equal((content.match(/Not supplied/g) || []).length, 1);
+    assert.deepEqual(headings, ["Quantity", "Estimate", "Comparison"]);
+    assert.ok(rows.every(row => row.length === 3));
+  }
+});
+
+test("count formatting is block-local, accepts zero and safe integers and preserves quantity precision", t => {
+  for (const format of ["html", "markdown"]) {
+    const { spec, config } = countFixture(t, format), legacy = render(spec, config);
+    spec.blocks[0].layout = "counts";
+    spec.blocks.push({ block_id: "legacy", kind: "table", quantity_ids: ["count"] },
+      { block_id: "compact", kind: "table", layout: "compact", quantity_ids: ["count"] },
+      { block_id: "finding", kind: "headlines", quantity_ids: ["count"] });
+    const result = render(spec, config), { headings, rows, note } = tableParts(result.blocks[0].content, format);
+    assert.deepEqual(headings, ["Quantity", "Count"]);
+    assert.deepEqual(rows.map(row => row[1]), ["450", "0", "9007199254740991"]);
+    assert.ok(!note.includes("Uncertainty"));
+    assert.ok(!result.blocks[0].content.includes("Not supplied"));
+    for (const block of result.blocks.slice(1)) assert.ok(block.content.includes(format === "html" ? "+450.00" : "\\+450.00"));
+    assert.deepEqual(result.quantities, legacy.quantities);
+    assert.deepEqual(result.sources, legacy.sources);
+    const checked = verify(spec, result.fragment, config);
+    assert.deepEqual(checked.checked_quantities, ["count", "zero", "maximum"]);
+    assert.deepEqual(checked.checked_blocks, result.blocks.map(({ block_id, sha256 }) => ({ block_id, sha256 })));
+    for (const block of result.blocks) assert.equal(block.sha256, sha256(block.content));
+  }
+});
+
+test("HTML line-ending equivalence holds across count, legacy table and headline blocks sharing a label", t => {
+  const { spec, config } = countFixture(t);
+  spec.quantities[0].label = "Completed\r\nrecords";
+  spec.blocks[0].layout = "counts";
+  spec.blocks.push({ block_id: "legacy", kind: "table", quantity_ids: ["count"] },
+    { block_id: "finding", kind: "headlines", quantity_ids: ["count"] });
+  const result = render(spec, config);
+  assert.ok(result.blocks[1].content.includes("Completed\r\nrecords"));
+  const lf = result.fragment.replace(/\r\n/g, "\n");
+  for (const artifact of [result.fragment, lf, lf.replace(/\n/g, "\r\n")]) {
+    const receipt = verify(spec, artifact, config);
+    assert.equal(receipt.artifact_sha256, sha256(artifact));
+    assert.deepEqual(receipt.checked_blocks, result.blocks.map(({ block_id, sha256 }) => ({ block_id, sha256 })));
+  }
+  assert.throws(() => verify(spec, lf.replaceAll("Completed\nrecords", "All\nrecords"), config), /Actual labeled block differs/);
+});
+
+test("opt-in notes and cells are escaped, correctly placed and verified as complete blocks", t => {
+  for (const format of ["html", "markdown"]) for (const layout of ["compact", "counts"]) {
+    const { spec, config } = layout === "counts" ? countFixture(t, format) : fixture(t, format);
+    for (const quantity of spec.quantities) quantity.units = '<script>"units"</script> | **literal** &#39;\r\nnext';
+    spec.quantities[0].label = "Learner's <label> | **name**";
+    spec.blocks = [spec.blocks[0]];
+    spec.blocks[0].layout = layout;
+    const result = render(spec, config), content = result.blocks[0].content, { note, headings, rows } = tableParts(content, format);
+    assert.ok(!content.includes("<script>"));
+    assert.ok(!content.includes("<label>"));
+    assert.ok(note.includes("&lt;script&gt;&quot;units&quot;&lt;/script&gt;"));
+    assert.ok(note.includes("&amp;#39;"));
+    assert.ok(rows[0][0].includes("Learner&#39;s &lt;label&gt;"));
+    assert.ok(rows.every(row => row.length === headings.length));
+    if (format === "html") assert.match(content, /<table>\n<caption>[\s\S]*<\/caption>\n<thead>/);
+    else {
+      assert.ok(note.includes("\\| \\*\\*literal\\*\\*"));
+      assert.ok(note.includes("<br>next"));
+      assert.ok(content.includes(note + "\n\n| "));
+    }
+    assert.equal(verify(spec, result.fragment.replace(/\r\n/g, "\n").replace(/\n/g, "\r\n"), config).ok, true);
+    for (const original of [note, rows[0][0], rows[0][1]]) {
+      const incorrect = result.fragment.replace(content, content.replace(original, "Changed verified content"));
+      assert.notEqual(incorrect, result.fragment);
+      assert.throws(() => verify(spec, incorrect + "\nCorrect reference: " + original, config), /Actual labeled block differs/);
+    }
+    const checked = verify(spec, '<h2 id="results">Results</h2>\n' + result.fragment, config);
+    assert.match(checked.coverage, /Surrounding prose.*were not verified/);
+  }
+});
+
+test("opt-in tables omit an empty note when every context and interval description varies", t => {
+  for (const format of ["html", "markdown"]) for (const layout of ["compact", "counts"]) {
+    const { spec, config } = layout === "counts" ? countFixture(t, format) : fixture(t, format);
+    for (const [index, quantity] of spec.quantities.entries()) for (const field of ["units", "population", "comparison"]) quantity[field] += " " + index;
+    if (layout === "compact") spec.quantities[1].interval.method = "profile likelihood";
+    spec.blocks[0].layout = layout;
+    const content = render(spec, config).blocks[0].content;
+    assert.equal(tableParts(content, format).note, "");
+    assert.ok(!content.includes("<caption>"));
+    assert.ok(content.split("\n")[1].startsWith(format === "html" ? "<table>" : "| "));
+  }
+});
+
+test("layouts reject unknown values and all supplied headline layouts", t => {
+  for (const format of ["html", "markdown"]) {
+    const { spec, config } = fixture(t, format);
+    for (const layout of ["wide", "", null, undefined, false, 1, {}]) {
+      const changed = structuredClone(spec); changed.blocks[0].layout = layout;
+      assert.throws(() => render(changed, config), error => error.code === "INVALID_PRESENTATION");
+    }
+    for (const layout of ["compact", "counts", null, undefined]) {
+      const changed = structuredClone(spec); changed.blocks[1].layout = layout;
+      assert.throws(() => render(changed, config), error => error.code === "INVALID_PRESENTATION");
+    }
+  }
+});
+
+test("count layouts reject intervals and negative, fractional or unsafe values at every selected locator", t => {
+  for (const format of ["html", "markdown"]) {
+    const { spec, config } = countFixture(t, format);
+    spec.blocks[0].layout = "counts";
+    for (const locator of ["/negative", "/fractional", "/unsafe"]) {
+      const changed = structuredClone(spec); changed.quantities[1].value = locator;
+      assert.throws(() => render(changed, config), error => error.code === "INVALID_PRESENTATION");
+    }
+    spec.quantities[1].interval = { lower: "/bounds/0", upper: "/bounds/1", level: .95, method: "percentile bootstrap" };
+    assert.throws(() => render(spec, config), error => error.code === "INVALID_PRESENTATION");
+    delete spec.blocks[0].layout;
+    assert.equal(render(spec, config).ok, true, "The source quantity remains usable as an estimate.");
+  }
+});
+
 test("resolved quantities preserve their source, interval and visible scientific context", t => {
   const { spec, config } = fixture(t);
   const result = render(spec, config);

@@ -56,7 +56,9 @@ test("capability preflight works without a project and rejects unsupported proto
   const cli = path.resolve(__dirname, "../scripts/project.cjs");
   const result = spawnSync(process.execPath, [cli, "capabilities"], { encoding: "utf8", windowsHide: true });
   assert.equal(result.status, 0, result.stderr);
-  assert.ok(JSON.parse(result.stdout).capabilities.includes(PROTOCOL));
+  const capabilities = JSON.parse(result.stdout);
+  assert.ok(capabilities.supported_journal_formats.includes("v7"));
+  assert.ok(capabilities.legacy.capabilities.includes(PROTOCOL));
   const root = project(t);
   rejectUnchanged(root, "UNSUPPORTED_PROTOCOL", () => record(root, "event-future", "reply_interpreted",
     { protocol: "durable-exchanges-v2", interpretation: interpretation("first") }));
@@ -190,7 +192,7 @@ test("unlinked old report evidence is explicitly unreviewed for result condition
 });
 
 test("the documented lead-only JSON submission is accepted by the actual helper", t => {
-  const source = fs.readFileSync(path.resolve(__dirname, "../references/memory-records.md"), "utf8");
+  const source = fs.readFileSync(path.resolve(__dirname, "../references/v7/memory-records.md"), "utf8");
   const block = source.match(/### Lead-Only First Round Example[\s\S]*?```json\s*([\s\S]*?)```/);
   assert.ok(block, "The authoring example must be discoverable.");
   const request = JSON.parse(block[1]);

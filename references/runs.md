@@ -13,13 +13,14 @@ plans, input snapshots, managed file writes and lifecycle records.
 | During work | Frozen plan and snapshots; current direction before further dependent output | write-run-file or actual computation inside the run |
 | At completion | Actual files, checks, deviations and output qualification | finalize-run |
 | Failed or abandoned | Performed work and actual failure/stop reason | fail-run or abandon-run |
-| Handoff | Committed run and manifested outputs | One review to its named commit owner, normally Lead |
+| Handoff | Committed run, manifested outputs and current affected definitions when needed | One review to its named commit owner, normally Lead; justified scientific adoption at that existing save |
 
 An assistant may run the selected worker locally or delegate it. A delegation
 names the run-file/lifecycle owner and the review commit owner. Do not have two
 workers write the same run. No worker edits project.yaml, case-brief.md or the
 journal by hand. Lead adopts returned scientific updates and closes the user
-round; finalizing a run alone does not do that.
+round; finalizing a run alone does not do that. Current continuation and editable
+definitions do not replace the run's frozen plan, inputs or scientific basis.
 
 ## Start from the selected direction
 
@@ -158,6 +159,9 @@ start-entry identity. Adopted evidence/result-condition updates may accompany
 this save; otherwise Lead adopts them with the review. Computed evidence names
 the run and a manifested output or diagnostic path. Preserve qualifications
 through [result conditions](memory-records.md#result-conditions).
+Finalization still rejects changes that invalidate its own governing basis. Adopt
+such a scientific correction in the existing subsequent review/Lead save,
+preserving the completed work and reconciling further dependent action.
 
 Analysis findings return to discussion. A durable report requires its separate
 findings-bound offer and later choice. Reports remain revisable artifacts;

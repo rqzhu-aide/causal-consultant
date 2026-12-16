@@ -15,10 +15,14 @@ study-process gap prevents the requested causal work, return that need to the
 lead for causal assessment; do not silently substitute an associational target
 or perform a second specialist review.
 
+## Inferential claims
+
 For proposed or executed analyses, check inferential claims separately from
 numerical calculations: identify the tested hypothesis or interval target, the
 assignment or exchangeability basis when relevant, and the conditions supporting
-exact, asymptotic or approximate guarantees. Match uncertainty calculations to
+exact, asymptotic or approximate guarantees. For permutation inference, justify
+the permitted reallocations under that hypothesis or interval target. Few groups
+alone do not justify the reference distribution. Match uncertainty calculations to
 estimated inputs and dependence that affect the claimed guarantee, including a
 bound or tuning value estimated from the data. Plugging an estimate in as a fixed
 scenario value does not by itself establish the advertised coverage. Test
@@ -62,10 +66,29 @@ specialists. Routine design diagnostics need no statistical-validity add-on.
 
 ## Reuse Audit Findings
 
-Reuse an adequate audit of the same source version, population and definitions.
-Carry consequential unresolved construction facts into the selected analysis:
-resolve or qualify affected sample rules, measurements and dependence before
-relying on them. Reassess changed parts and gaps rather than repeating the whole audit.
+Reuse an audit only for the same source version, population and definitions.
+When new construction evidence could change the calculation, inspect the
+affected source rules and reconcile material discrepancies in this assignment.
+For each agreed comparison, construct one reproducible base of eligible units.
+Use it for the fit, tuning and empirical precision inputs, preserving any
+training and evaluation split. Apply outcome-specific availability, bandwidths
+or weights as appropriate. In existing analysis-set diagnostics, tie each
+consequential source rule to the filter actually used and its count, including
+a rule that removes no units. Identify which units supplied each consequential spread or rate.
+Label an intentional external input and justify its use.
+
+If treatment or later observation can determine inclusion, assess what the
+restriction means for the agreed target before using it, even when retained
+groups look balanced. Resolve a consequential
+conflict with the source when attainable. Otherwise say which comparison the
+available evidence supports, if any. Return a material change of target or accepted
+terms to Lead.
+
+If a known limit prevents the data from representing the proposed comparison, resolve
+it within the agreed scope, use a justified comparison that respects that scope, or
+leave that diagnostic unavailable and explain why. A caveat does
+not make an incompatible comparison informative. Distinguish this construction failure
+from a valid calculation whose causal interpretation remains conditional.
 For a reused file version, pass its known audit hash as the matching input's
 `sha256`. A fresh snapshot alone does not validate old findings.
 
@@ -153,13 +176,21 @@ observable properties needed by this analysis: row unit and keys, relevant
 roster/assignment-log agreement, field coding, finite numeric values, missingness,
 exclusions and timing. Match identities when a source supplies identities;
 matching totals alone cannot establish that the same units were analyzed.
-Derive diagnostic counts from inspected records, not constants or repeated
-totals presented as independent stages. Distinguish checked file properties
-from documented study properties and assumptions; unavailable receipt or timing
-fields remain unavailable. Resolve discrepancies through routine checks within
-this assignment when possible. Otherwise stop further work that depends on the
-unresolved premise and return the evidence, affected claim and precise distinction
-to Lead. If computation or diagnostics revealed the issue, preserve their outputs
+Derive counts from inspected records. Distinguish file evidence, documented
+study properties and assumptions. Unavailable receipt or timing stays unknown.
+
+When building the sample for linkage, pooling or inference, including sensitivity
+analyses, use identities supported by study construction and assignment. For
+potentially local codes, compare the number of distinct codes with the number
+of distinct (parent, code) pairs in the rows used. Check the mapping against
+documentation before splitting groups. Preserve global IDs and genuine groups
+spanning parents. In existing diagnostics, record the mapping and count groups
+using the estimator's actual key. Justify grouping changes and remaining limits.
+Software restrictions cannot establish independence.
+
+Resolve discrepancies within the assignment when possible. Otherwise hold
+dependent work and return the evidence, affected claim and what could resolve
+it or still be learned. If computation revealed the issue, preserve its outputs
 and provenance while qualifying or withholding the affected interpretation.
 Do not silently repair data, change target or launch another worker. Retain valid
 completed checks under the existing run lifecycle; unsettled interpretation alone
@@ -170,15 +201,29 @@ Freeze `additional_design_ids` and, for custom/composed analyses,
 plan describe the same primary/additional guides; identify the newly executed
 run in the handoff. Earlier runs cited as evidence may have different scopes.
 
-Define each reported quantity's target, scale and aggregation weights once;
-construct its estimate and uncertainty for that quantity. A policy-value
+Construct each estimate and its uncertainty using the inspected variable
+definitions, target, scale and aggregation weights. Distinguish an estimated
+change from an illustration at a reference value. Translate a feasibility
+multiplier into the researcher's practical units when its assumptions and
+denominator are available. Preserve the measurement unit/level, period described,
+measurement and availability times, denominator, units and code direction when
+they affect the calculation. Describe balance at the documented level and time
+of each measure, even when area averages repeat on individual rows. Keep
+undocumented categories as codes. A fraction in the observed
+subset is not automatically a population estimate. Reuse adequate source evidence
+and resolve consequential ambiguity from attainable documentation before relying
+on it. A policy-value
 difference constructed from levels subtracts same-target, same-scale values.
 Different samples, auxiliary estimates or models may serve the same procedure;
 calibrate any reference distribution to its stated statistic.
 
 Check that target estimates and consequential diagnostics implement their stated
 quantity or comparison, including transformations, model terms and controls,
-timing and aggregation weights. For unfamiliar, combined, substantially modified
+timing and aggregation weights. For a time-dependent scenario, check the
+reference point and duration used in the calculation. Carry that definition
+with the result in the handoff. If the description and calculation disagree,
+correct the one that departs from the agreed question within the authorized
+scope. For unfamiliar, combined, substantially modified
 or replicated implementations, reconcile these with available construction and
 methods sources before claiming implementation. Describe material reference-analysis
 departures as adaptations, not exact replication.
@@ -195,23 +240,21 @@ eligibility rule, confidence bound, preprocessing or tuning choice belongs insid
 that training step, not a full-data object read from a surrounding scope. Save
 fold memberships and check train/evaluation separation against the actual inputs.
 For a separate held-out evaluation, save the candidate, utility, comparators and
-evaluation procedure before obtaining its outcomes. Hash an available held-out
-file in the offered scope; for an unreleased file, use the
-[deferred held-out input rule](authorizations.md#deferred-held-out-input) and bind
-its hash at run start before computation. Input labels alone do not prove separation.
+evaluation procedure before obtaining its outcomes. Hash an available file in the
+offered scope. For an unreleased file, [bind its hash at run start](authorizations.md#deferred-held-out-input)
+before computation. A file's label alone cannot establish separation.
+A hash, row count or header can establish receipt without showing outcomes.
+A preview that displays outcome values establishes exposure to those values.
+For a later addition, record what was seen, which choices were already fixed,
+who supplied the new terms and when the team adopted them. Carry that sequence
+into the finding and public account. An external cost can support a secondary
+calculation on a fixed rule. If outcomes informed a change to the rule, qualify
+any claim of independent evaluation of that changed rule.
 Resolve decision-defining costs, capacity and decision-time features before
 freezing a final policy. If their values remain unknown, explicitly scoped effect
 estimation or conditional policy work may be useful, but does not settle that
 policy choice. A used holdout limits new independent validation; it is not a
 reason to deploy the evaluated rule.
-
-Choose dependence units from study construction and assignment evidence. Check
-identifiers and memberships for unintended merges or splits in the actual analysis
-samples. Qualify reused local codes with necessary parent identifiers when units
-are nested; preserve globally unique identifiers and documented groups spanning
-parent areas. Retain the checked mapping and counts in diagnostics. A software
-restriction does not make dependent observations independent. Justify any change
-in grouping and state the remaining limit on inference.
 
 Use immutable input snapshots, saved code/configuration and a contained run.
 Keep originals read-only. Choose estimation and sensitivity specifications from
@@ -225,8 +268,11 @@ Include needed checks and explain consequential omissions. A separately
 reportable contrast, subgroup, policy or outcome needs a visible decision and
 its own plan; diagnostics cannot silently change the target.
 
-In the existing diagnostics and review, connect each consequential check to
-the inspected source or saved calculation, finding and effect on the claim.
+In the existing review, tie a consequential diagnostic to its inspected source
+or saved calculation. Give the statistic, units and sample or grouping actually
+used, as relevant. For a frequency claim, count the event named in the claim.
+If the check supports only a narrower statement, return that statement and keep
+any independently supported primary result.
 Explicit scoped manual inspection is acceptable; preserve reproducible checks
 for computations. A listed plan or "all diagnostics passed" is not evidence
 that a check ran. Account for relevant omitted checks without inventing a
@@ -234,8 +280,11 @@ universal battery or claiming that an untestable assumption was verified.
 
 Keep selected reported estimates and uncertainty in machine-readable results.
 Use [numerical presentation](presentation.md) for JSON-backed headline quantities
-and tables under its generation/verification contract. Keep outcome gain, cost
-and net utility distinct and compute their arithmetic in the analysis output.
+and tables under its generation/verification contract. For each requested table
+or one promised in `scope.terms.outputs`, return it inline if it fits the public
+answer. Otherwise save a readable copy before finalization and return its path
+to Lead. Keep outcome gain, cost and
+net utility distinct and compute their arithmetic in the analysis output.
 Agreement of algebraically equivalent estimators is an implementation check, not
 independent scientific corroboration. Retain each actual check's result, tolerance
 when relevant and scope of support; a structural verifier cannot certify the
@@ -265,20 +314,18 @@ with a visible reason and timing.
 ## Handoff
 
 Follow the [record purposes and budgets](memory-records.md#prose-budgets-and-purpose).
-Summarize the supported answer and its use-changing limit; link detailed diagnostics
-instead of repeating the analysis across evidence, review and Lead's response.
+Summarize only decision-relevant quantities and limits. Round once from
+the saved source values. Link detailed tables and diagnostics rather than
+copying rows into memory.
 
-Use the [review contract](memory-records.md#checkpoints-and-reviews) to connect the
-work to the selected uncertainty, strategy and prospectively recorded handling.
-Identify the assessed analysis run in `review.work_refs`; distinguish source
-evidence from the work assessed. Return the review and justified related memory
-changes to its named commit owner, normally Lead, identifying affected existing
-questions, assumptions or routes rather than only adding new findings.
-Run execution commits remain immediate. The completed
-assignment must match the bounded work selected before it began. Distinguish
-findings, assumptions and limitations; identify what the review ruled out and
-what remains possible. Computed study
-evidence must point to the completed run and its manifested output.
+Use the [review contract](memory-records.md#checkpoints-and-reviews) to connect
+the work to the selected uncertainty, strategy and prior handling. Identify
+the assessed run in `review.work_refs` and cite source evidence separately.
+Return the review and justified updates to its named commit owner, normally
+Lead. Identify affected questions, assumptions and routes. Distinguish findings
+from assumptions and limitations. Say what the evidence rules out and what
+remains possible. Commit execution immediately. Stay within the
+selected assignment. Computed evidence names the completed run and manifested output.
 
 Use [study-record fields](memory-records.md#study-and-user-records) for attributed
 assumptions and evidence, and attach governing assumptions directly through

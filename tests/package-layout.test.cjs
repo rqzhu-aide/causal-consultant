@@ -33,8 +33,10 @@ function add(root, name, content) {
 
 test("the active release identity agrees across package, skill and CLI", () => {
   const pkg = require("../package.json");
-  assert.equal(pkg.version, "7.5.4");
-  assert.match(fs.readFileSync(path.join(repository, "SKILL.md"), "utf8"), /metadata:\r?\n  version: "7\.5\.4"/);
+  const skill = fs.readFileSync(path.join(repository, "SKILL.md"), "utf8");
+  const version = skill.match(/^metadata:\r?\n  version: "([^"]+)"\r?$/m);
+  assert.ok(version, "The skill must declare its version in metadata.");
+  assert.equal(version[1], pkg.version);
   const result = spawnSync(process.execPath, [path.join(repository, "scripts/project.cjs"), "help"], { encoding: "utf8", windowsHide: true });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
@@ -44,8 +46,10 @@ test("the active release identity agrees across package, skill and CLI", () => {
 test("distribution validation detects version drift in SKILL.md", t => {
   const root = fixture(t), target = path.join(root, "SKILL.md");
   const original = fs.readFileSync(target, "utf8");
-  assert.ok(original.includes("7.5.4"));
-  fs.writeFileSync(target, original.replace("7.5.4", "7.5.5"));
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  const drifted = original.replace(`  version: "${pkg.version}"`, `  version: "${pkg.version}-drift"`);
+  assert.notEqual(drifted, original);
+  fs.writeFileSync(target, drifted);
   const result = validate(root);
   assert.equal(result.ok, false);
   assert.ok(result.errors.some(error => error.includes("SKILL.md version must match package.json")));

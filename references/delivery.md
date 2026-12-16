@@ -26,9 +26,20 @@ actual message for complete item wording, titles, qualifications, Checks/Limits
 and referenced scope links, preserving their order and labels. Save supported
 question dispositions and discussed-work/scope mappings beside those words using
 the fields below. Preserve malformed or overlong output as sent, including
-substantive unsectioned text; public drafting budgets do not truncate its record.
-The draft may suggest references to inspect, but cannot supply unseen words,
-conditions or links. Do not paraphrase or invent missing content.
+substantive unsectioned text. Public drafting budgets do not truncate its record.
+Take item wording from the actual conversation or a genuine host export. Retain
+a delivered “Full saved scope” link intact, including its destination. When
+the actual message verifies the prepared wording, including its links, reuse the
+prepared receipt's `response_items` text. Otherwise record what was delivered.
+The optional `items_from_prepared` route below checks the whole message against a
+genuine host capture.
+
+Record the opening paragraph as an unlabelled `summary` in its actual position.
+Never add one to a message that omitted it. Keep bare item labels such as
+`A1`, `Q1` and `N1`. Generated section headings
+and item icons stay outside the recorded item text.
+Preserve wrong or additional symbols as actual content; do not repair wording
+to match a draft. Full public messages and captures retain their original bytes.
 
 ```json
 {
@@ -41,6 +52,9 @@ conditions or links. Do not paraphrase or invent missing content.
     "locator": "conversation:<actual-previous-reply>"
   },
   "items": [{
+    "kind": "summary",
+    "text": "<actual opening paragraph>"
+  }, {
     "kind": "answer",
     "label": "A1",
     "text": "<complete actual partial answer>",
@@ -61,10 +75,17 @@ Use that known anchor, for example `conversation:assistant-before-e44`, rather
 than a guessed reply ordinal.
 
 Item kinds: answer, explanation, findings, summary, question, option and other.
-Use `other` for substantive unsectioned text; keep actual labels. For an answer
-to a saved user question, supply its supported `question_ref` and `answer_status`:
-answered, pending or withdrawn. Keep a partial answer pending and its canonical
-question open with the remainder. Add `work_refs` for findings actually discussed;
+Keep substantive unsectioned prose in order as `other`. Record each distinct
+offered choice as its own `option`, even in unsectioned text, using its actual
+words. Preserve observed labels and leave absent labels unset. Refer to an
+unlabeled option with `items/<index>`, the zero-based position in the full
+recorded `items` array.
+For an answer to a saved user question, including an answer retained as unsectioned
+`other`, supply its supported `question_ref` and `answer_status`:
+answered, pending or withdrawn. Map each user question's answer disposition once per
+actual reply; retain all continuation text in order. Do not suppress conflicting wording
+to obtain one mapping. Keep a partial answer pending and its canonical question open
+with the remainder. Add `work_refs` for findings actually discussed;
 map `scope_ref` under the terms rule below. If a mapping is uncertain, retain the
 actual words and specific gap. Resolved knowledge does not prove
 that its answer was communicated. A later draft awaiting recording also does
@@ -72,8 +93,16 @@ not erase an earlier actual answer; a changed answer or correction remains
 unconfirmed until its own actual communication is established.
 
 Map a scope only when the actual option, together with an explicitly referenced
-answer in that reply, contains all material terms. Do not map incomplete or
-changed terms to the planned scope. If actual wording is unavailable, keep
+answer in that reply, contains all material terms. When wording differs from
+the prepared offer, compare the actual comparison, population, assumptions and
+claim limit, approach, evidence, checks and outputs with the saved terms.
+A faithful paraphrase can express the same agreement. The prepared rendering
+helps comparison but supplies no missing delivered words. A link alone or a
+qualification attached to another option does not supply the selected terms.
+Retain an incomplete option without its scope mapping and record the precise
+gap. Correct an earlier mistaken mapping with `supersedes_recording_ref`;
+explain the missing condition before the next dependent choice.
+If actual wording is unavailable, keep
 consequential uncertainty in the incoming handling; do not invent `reply_recorded`
 items from drafts, completed work or compaction summaries. Present missing terms
 only when needed for a dependent choice. Independent discussion need not wait.
@@ -97,6 +126,19 @@ Mapped text must occur in captured text. A capture can initially have no item
 map; it establishes wording but cannot select permission or question meanings.
 The assistant supplies that interpretation in a linked recording.
 
+When an available genuine capture exactly matches a named prepared rendering,
+`reply_recorded` may supply `items_from_prepared: true` instead of `items`, with
+explicit `prepared`, `before_user` and `source.kind: "host_capture"`. The utility
+compares the whole message (only CRLF and one terminal LF are normalized), then
+copies its saved item wording, labels, answer dispositions and scope/work links.
+Ordinary item-support validation still applies. A mismatch or unsupported item
+requires the usual explicit mapping; the shortcut never commits a partial map.
+Capture bytes may already have been retained before a failed shorthand, but no
+journal entry or projection is committed by that failure.
+The shorthand does not establish capture provenance, scientific validity, a question's
+resolution or user acceptance. No accessible capture means use ordinary actual
+recording, not create an export from the draft. The shorthand is not stored.
+
 ## Reconcile records of the same reply
 
 `capture_ref` associates an item map with earlier capture;
@@ -108,6 +150,10 @@ The shared resolver provides one current view without deleting history. Genuine
 capture controls wording; assistant-attributed items control its interpretation.
 A discrepancy remains unresolved until faithfully mapped. Later save time alone
 does not resolve conflicting actual-message evidence.
+When no unsuperseded assistant interpretation remains, the latest unsuperseded
+populated host map supplies the items before capture-only fallback. A later
+capture-only confirmation does not erase that map. Explicit correction and
+conflicting-capture rules still apply; mappings are not merged.
 
 Assistant-only reconstruction can be corrected from the actual conversation;
 capture remains optional. Confirming unchanged terms preserves original

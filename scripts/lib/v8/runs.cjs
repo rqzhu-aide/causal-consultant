@@ -185,6 +185,9 @@ function start(loaded, data, id) {
   for (const key of ["updates", "selection", "overview"]) if (data[key]) work[key] = structuredClone(data[key]);
   const candidate = prospective(loaded, id, work);
   if (scope) workflow().currentScope(candidate, scope);
+  if (scope && workflow().scopePrerequisites(candidate, scope.ref).length) {
+    fail("QUESTION_BEFORE_WORK", "The proposed work changes an unresolved scope prerequisite.");
+  }
   const sources = resolveInputs(loaded, authored), bindings = evidenceBindings(loaded, authored);
   const runPrefix = prefix(id), target = safePath(loaded.root, runPrefix);
   if (fs.existsSync(target)) fail("ORPHAN_RUN", "An uncommitted run directory already exists; it is preserved for explicit recovery: " + runPrefix);
@@ -202,6 +205,12 @@ function start(loaded, data, id) {
   const plan = { ...structuredClone(authored), plan_schema_version: 8, run_id: id, responds_to: structuredClone(data.responds_to), frozen_at: started_at,
     authored_plan: structuredClone(authored), inputs: sources, evidence_bindings: bindings };
   if (scope) Object.assign(plan, { scope: data.scope, decision: data.decision, basis_versions: structuredClone(scope.basis_versions) });
+  if (scope) {
+    const resolved = workflow().scopeBindings(candidate, scope);
+    if (resolved.resolution_refs.length) Object.assign(plan, {
+      scope_resolution_refs: resolved.resolution_refs, scope_resolution_basis: resolved.basis_versions
+    });
+  }
   if (authored.kind === "report") plan.report_contract = deliverables.CONTRACT;
   checkInputs(loaded, plan); checkEvidence(loaded, plan);
   const bytes = JSON.stringify(plan, null, 2) + "\n";
@@ -254,10 +263,19 @@ function finalize(loaded, data, id) {
     manifest_sha256: "0".repeat(64), completed_at };
   for (const key of ["updates", "selection", "overview"]) if (data[key]) result[key] = structuredClone(data[key]);
   const candidate = prospective(loaded, id, result);
+  // The completion's adopted records must still support the same work before
+  // a manager-owned manifest is created.
+  continuation(candidate, run, plan);
   const manifest = { manifest_version: 8, run_id: run.ref, kind: run.kind, parent_run_id: run.parent_run_id || null, started_at: run.started_at, completed_at,
     plan_ref: run.plan_ref, plan_sha256: run.plan_sha256, responds_to: run.responds_to, inputs: plan.inputs, code_paths, output_paths, diagnostic_paths,
     environment: structuredClone(data.environment), deviations: structuredClone(data.deviations), claim_boundary: run.claim_boundary, evidence_bindings: plan.evidence_bindings, files };
   if (run.scope) Object.assign(manifest, { scope: run.scope, decision: run.decision, basis_versions: plan.basis_versions });
+  if (run.scope) {
+    const resolved = workflow().scopeBindings(candidate, workflow().scopeFor(candidate, run.scope));
+    if (resolved.resolution_refs.length) Object.assign(manifest, {
+      scope_resolution_refs: resolved.resolution_refs, scope_resolution_basis: resolved.basis_versions
+    });
+  }
   if (data.result_condition_refs) {
     strings(data.result_condition_refs, "result_condition_refs");
     manifest.result_condition_bindings = data.result_condition_refs.map(ref => { const definition = records.resolve(candidate, ref); if (definition.kind !== "result_condition") fail("UNKNOWN_REFERENCE", "Result conditions require exact condition records."); return definition; });

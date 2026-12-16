@@ -94,7 +94,7 @@ test("known native order prevents older recapture from reactivating an offer in 
   assert.equal(exchanges.deliveryMatches(initial, state), false);
   assert.equal(store.status(root).views.work.exchanges.find(item => item.exchange_id === offer.exchange_ref).delivery.applicable_delivery_ref, "delivery-newer");
   const brief = store.context(root, { mode: "brief" }).brief;
-  assert.equal(brief.recent_intakes[0].outgoing[0].delivery_resolution.delivery.delivery_id, "delivery-newer");
+  assert.equal(brief.recent_intakes[0].outgoing[0].delivery_resolution.delivery_ref, "delivery-newer");
   assert.throws(() => f.acceptScope(root, offer, { suffix: "bad-choice" }), { code: "UNOBSERVED_EXCHANGE" });
   const journal = fs.readFileSync(path.join(root, "journal.jsonl")); store.recover(root);
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), journal);

@@ -90,17 +90,23 @@ test("review dependencies and historical checkpoints remain discoverable", t => 
   const original = fixture.events.find(event => event.payload.review?.review_id === review.review_id).payload.review;
   assert.deepEqual(review.evidence_refs, original.evidence_refs || []);
   assert.deepEqual(review.assumptions_added_or_revised, original.assumptions_added_or_revised || []);
-  assert.ok(result.coverage.omission_reasons.some(reason => reason.includes("checkpoint-reviewed") && reason.includes("history")));
+  assert.ok(result.coverage.omission_reasons.some(reason => reason.includes("context mode=record with record_ref checkpoint-reviewed")));
   const history = store.history(root, { record_id: "checkpoint-reviewed" });
-  assert.ok(history.events.some(event => event.payload.checkpoint?.checkpoint_id === "checkpoint-reviewed"));
+  const checkpoint = history.events.find(event => event.payload.checkpoint?.checkpoint_id === "checkpoint-reviewed").payload.checkpoint;
+  const exact = store.context(root, { mode: "record", records: [{ record_ref: "checkpoint-reviewed" }] });
+  assert.equal(exact.outcomes[0].status, "found");
+  assert.deepEqual(exact.records[0].body, checkpoint);
   assert.equal(result.context.consultation.checkpoint_id, "checkpoint-current");
 });
 
 test("an explicit historical-only root is refused with a retrieval direction", t => {
   const root = project(t);
-  for (const record of ["checkpoint-reviewed", "event-assignment", "not-a-known-record"]) {
-    assert.throws(() => store.context(root, { focus_refs: [record] }), error => error.code === "UNKNOWN_REFERENCE" && error.message.includes("history"));
+  const before = treeHash(root);
+  for (const [record, hint] of [["checkpoint-reviewed", "context mode=record with record_ref checkpoint-reviewed"],
+    ["event-assignment", "history --event-id event-assignment"], ["not-a-known-record", "literal history --query"]]) {
+    assert.throws(() => store.context(root, { focus_refs: [record] }), error => error.code === "UNKNOWN_REFERENCE" && error.message.includes(hint));
   }
+  assert.equal(treeHash(root), before);
 });
 
 test("event-only correction links reveal their changed premise even without supersedes", t => {

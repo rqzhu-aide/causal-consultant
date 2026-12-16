@@ -1,0 +1,90 @@
+{
+  "source_sha256": {
+    "scripts/lib/response-layout.cjs": "75aadb7a9b10c7b38f41579d6936e3f477b12b7a847a4f31811fe40579ac510d",
+    "scripts/lib/writing.cjs": "02f2d582002e7f884b60b9774e16a852d24450f6c336e406f19ee5ace163e9fe",
+    "scripts/lib/v8/workflow.cjs": "acf6ca73c55cc0948d0c2c6cadd30593418333581d80c53ffc6209c6d4140a35",
+    "scripts/lib/v8/store.cjs": "1af8b1065eb184bfe8ab21d2085d3a513cb1e149b7550b2190c66081030b4a1d"
+  },
+  "generated_by": "Frozen 9.1.0 pre-change source with an actually omitted renderer.",
+  "request": {
+    "at": "historical-v11-omitted-renderer:e2",
+    "op": "reply_prepared",
+    "responds_to": "e2",
+    "response": {
+      "user_questions": [
+        {
+          "question_ref": "q1",
+          "status": "pending",
+          "answer": "The contrast remains descriptive; outcome meaning is unknown.",
+          "basis_refs": [
+            "e1"
+          ]
+        }
+      ],
+      "status": "Reviewed the supplied question and the remaining measurement limit.",
+      "questions": [
+        {
+          "question_ref": "q2",
+          "text": "How was the outcome defined?",
+          "why": "Its meaning determines interpretation."
+        }
+      ],
+      "next_steps": [
+        {
+          "label": "Discuss the limit",
+          "scope": "Explain the uncertainty without making a causal claim."
+        }
+      ]
+    }
+  },
+  "journal": "{\"_meta\":{\"integrity_hash\":\"0e5948f8c2fa3a1a67f439ce0c631b2144ab944f8442c03a5bf6c106e9f19468\",\"request_hash\":\"f1b9d9f30b5e84e7b477b35ef7242b88b8ca57f174cb1d58fbabe448ffd3b728\"},\"case\":\"historical-v11-omitted-renderer\",\"created_at\":\"2026-11-12T17:03:59.431Z\",\"format\":\"consultation-journal-v8\"}\n{\"_meta\":{\"integrity_hash\":\"bb9083992382e5625dde7bd8a3547d25050cd7dbf5d0eee4c36755bfeee54778\",\"previous_hash\":\"0e5948f8c2fa3a1a67f439ce0c631b2144ab944f8442c03a5bf6c106e9f19468\",\"request_hash\":\"6239b6c8121311bd3229a94c1663be5dbe7721916496dd28929cb99b38d38366\"},\"data\":{\"complete\":true,\"source\":\"synthetic:user\",\"text\":\"What is known about these rows?\"},\"id\":\"e1\",\"recorded_at\":\"2026-11-12T17:03:59.457Z\",\"type\":\"user_message\"}\n{\"_meta\":{\"integrity_hash\":\"d223bde44258bb83e70f4737f5acd6556704171f261beefd63fc92f3f5b5bcad\",\"previous_hash\":\"bb9083992382e5625dde7bd8a3547d25050cd7dbf5d0eee4c36755bfeee54778\",\"request_hash\":\"cdf2c65bd1a51486d94bec65f1070b1f8561e77af31ba839efd2df6aa0b9eebe\"},\"data\":{\"next_action\":{\"kind\":\"lead_only\",\"reason\":\"Explain the unresolved measurement limit.\"},\"selection\":{\"knowledge_refs\":[\"q1\",\"q2\"],\"work_refs\":[]},\"updates\":[{\"basis_refs\":[\"e1\"],\"category\":\"analysis_modeling\",\"entity\":\"q1\",\"kind\":\"question\",\"origin\":\"user\",\"statement\":\"What is known about these rows?\",\"status\":\"open\"},{\"basis_refs\":[\"e1\"],\"category\":\"measurement_quality\",\"entity\":\"q2\",\"kind\":\"question\",\"origin\":\"consultant\",\"statement\":\"How was the outcome defined?\",\"status\":\"open\"}],\"user_message\":\"e1\"},\"id\":\"e2\",\"recorded_at\":\"2026-11-12T17:03:59.475Z\",\"type\":\"knowledge\"}\n{\"_meta\":{\"integrity_hash\":\"08e243c1aef45d820144e7a161b8775826bd353c96222fecf40a5138bf5939c3\",\"previous_hash\":\"d223bde44258bb83e70f4737f5acd6556704171f261beefd63fc92f3f5b5bcad\",\"request_hash\":\"8d36727e43482bf4ff7092c41d6e6d338b5519aa4b96f865e6190ddb095bb650\"},\"data\":{\"renderer\":\"lead-markdown-v11\",\"responds_to\":\"e2\",\"response\":{\"explanations\":[],\"next_steps\":[{\"actor\":\"consultant\",\"basis_refs\":[],\"kind\":\"discussion\",\"label\":\"Discuss the limit\",\"option_id\":\"N1\",\"scope\":\"Explain the uncertainty without making a causal claim.\"}],\"questions\":[{\"question_ref\":\"q2\",\"text\":\"How was the outcome defined?\",\"why\":\"Its meaning determines interpretation.\"}],\"status\":\"Reviewed the supplied question and the remaining measurement limit.\",\"user_questions\":[{\"answer\":\"The contrast remains descriptive; outcome meaning is unknown.\",\"basis_refs\":[\"e1\"],\"question_ref\":\"q1\",\"status\":\"pending\"}]}},\"id\":\"e3\",\"recorded_at\":\"2026-11-12T17:03:59.495Z\",\"type\":\"reply_prepared\"}\n",
+  "entry_ref": "e3",
+  "markdown": "[To answer your question]\n\n[A1] The contrast remains descriptive; outcome meaning is unknown.\n\n[What has been done]\n\nReviewed the supplied question and the remaining measurement limit.\n\n[Questions for you]\n\n[Q1] How was the outcome defined?\n\nIts meaning determines interpretation.\n\n[Next steps]\n\n[N1] Discuss the limit\n\nExplain the uncertainty without making a causal claim.",
+  "markdown_sha256": "d146cb9b57a665ad159e7318a146478284220f3e34d92c7f619e13dc7d2292f0",
+  "items": [
+    {
+      "section": "To answer your question",
+      "position": 1,
+      "display_label": "A1",
+      "kind": "answer",
+      "source_path": "response.user_questions[0]",
+      "text": "The contrast remains descriptive; outcome meaning is unknown.",
+      "refs": [
+        "q1",
+        "e1"
+      ],
+      "question_ref": "q1"
+    },
+    {
+      "section": "What has been done",
+      "position": null,
+      "display_label": null,
+      "kind": "summary",
+      "source_path": "response.status",
+      "text": "Reviewed the supplied question and the remaining measurement limit.",
+      "refs": []
+    },
+    {
+      "section": "Questions for you",
+      "position": 1,
+      "display_label": "Q1",
+      "kind": "question",
+      "source_path": "response.questions[0]",
+      "text": "How was the outcome defined?\n\nIts meaning determines interpretation.",
+      "refs": [
+        "q2"
+      ],
+      "question_ref": "q2"
+    },
+    {
+      "section": "Next steps",
+      "position": 1,
+      "display_label": "N1",
+      "kind": "option",
+      "source_path": "response.next_steps[0]",
+      "text": "Discuss the limit\n\nExplain the uncertainty without making a causal claim.",
+      "refs": [],
+      "option_id": "N1"
+    }
+  ]
+}

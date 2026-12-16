@@ -13,6 +13,10 @@ const RUN_OPS = new Set(["start-run", "write-run-file", "finalize-run", "fail-ru
 const ID = /^[a-z][a-z0-9_-]{0,79}$/;
 const HASH = /^[a-f0-9]{64}$/;
 const clone = value => structuredClone(value);
+const DELIVERY_GUIDANCE = "After the Lead closeout readback, if this rendered draft is still the intended reply, "
+  + "use it verbatim. Otherwise edit structured fields, render and inspect again. Reuse references "
+  + "for wording and existing `entity` IDs (including `authoring_refs`) for record edits. "
+  + "Drafts cannot prove delivery. Send only `response_markdown` or the rendered file contents";
 
 function parse(bytes, label) {
   try { return JSON.parse(Buffer.isBuffer(bytes) ? bytes.toString("utf8") : bytes); }
@@ -125,7 +129,10 @@ function refresh(loaded) {
     for (const scope of scopes) {
       const destination = "scopes/" + scope.ref + ".md";
       const body = "# Saved work scope " + scope.ref + "\n\nGenerated from " + loaded.header.case + ":" + scope.ref + ".\n\n```json\n" + JSON.stringify(scope, null, 2) + "\n```\n";
-      atomicWrite(loaded.root, destination, body);
+      const expected = Buffer.from(body, "utf8");
+      try { if (readFile(loaded.root, destination).equals(expected)) continue; }
+      catch (error) { if (error.code !== "ENOENT") throw error; }
+      atomicWrite(loaded.root, destination, expected);
     }
   } catch (error) { result.scope_export_error = { code: error.code || "IO_ERROR", message: error.message }; }
   if (!result.projection_written || !result.brief_written || !result.index_written || result.scope_export_error) {
@@ -142,10 +149,12 @@ function receipt(loaded, entry, extra = {}) {
   if (entry.type === "reply_prepared") {
     try {
       Object.assign(result, require("./workflow.cjs").render(loaded, entry));
-      const relative = "replies/" + entry.id + ".md";
-      ensureDirectory(loaded.root, "replies");
       const rendered = result.response_markdown ?? result.markdown;
       if (typeof rendered !== "string") fail("INVALID_RESPONSE", "The prepared response renderer returned no Markdown.");
+      result.delivery_guidance = DELIVERY_GUIDANCE + (rendered.startsWith("🔶")
+        ? ", from the first diamond through the last line." : ", from the first line through the last.");
+      const relative = "replies/" + entry.id + ".md";
+      ensureDirectory(loaded.root, "replies");
       atomicWrite(loaded.root, relative, rendered + "\n");
       result.response_path = path.resolve(loaded.root, relative);
     } catch (error) { result.response_export_error = { code: error.code || "IO_ERROR", message: error.message }; }
@@ -256,7 +265,8 @@ function verify(projectRoot, options = {}) { return require("./runs.cjs").verify
 function capabilities() {
   return { ok: true, version: require("../../../package.json").version, journal_schema: 8,
     default_journal_format: FORMAT, supported_journal_formats: [FORMAT, "v7"],
-    capabilities: ["canonical-memory-v8", "content-authoring-v8", "six-section-brief-v8", "exact-record-read-v8", "agent-recorded-reply-v1", "actual-reply-reconciliation-v1", "four-section-responses-v1"],
+    public_presentation_renderer: require("./workflow.cjs").RENDERER,
+    capabilities: ["canonical-memory-v8", "content-authoring-v8", "six-section-brief-v8", "exact-record-read-v8", "agent-recorded-reply-v1", "actual-reply-reconciliation-v1", "four-section-responses-v1", "scoped-prerequisites-v1"],
     compatibility: "Existing v7 journals use their unchanged codec and instructions; no in-place conversion.",
     verification: "Capability declarations do not establish runtime or scientific validity; consult the release's recorded validation evidence." };
 }

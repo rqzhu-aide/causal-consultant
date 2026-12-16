@@ -5,9 +5,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { buildRecentConversation } = require("../scripts/lib/conversation-window.cjs");
+const { buildRecentConversation, capturedText } = require("../scripts/lib/conversation-window.cjs");
 const { renderExchange } = require("../scripts/lib/exchanges.cjs");
 const { sha256 } = require("../scripts/lib/files.cjs");
+const { emptyState } = require("../scripts/lib/model.cjs");
 
 function fixture(t) {
   const base = fs.realpathSync.native(os.tmpdir());
@@ -17,7 +18,7 @@ function fixture(t) {
     assert.ok(path.basename(root).startsWith("cc-conversation-window-"));
     fs.rmSync(root, { recursive: true, force: true });
   });
-  return { root, state: { evidence: [], turns: [], deliveries: [] }, events: [] };
+  return { root, state: { ...emptyState("conversation-window", "2026-09-14T00:00:00Z"), turns: [], deliveries: [] }, events: [] };
 }
 function append(loaded, suffix, payload) {
   const event = { event_id: "event-" + suffix, sequence: loaded.events.length + 1, payload: structuredClone(payload) };
@@ -62,10 +63,11 @@ function observe(loaded, suffix, exchange, options = {}) {
     source_ref: relative, observation: "assistant_emission", response_sha256: sha256(renderExchange(exchange)),
     ...(options.legacy ? {} : { observed_response_sha256: sha256(text),
       capture_source_ref: options.source_ref ?? "host:assistant:" + suffix }),
+    ...(options.capture_message ? { capture_message: options.capture_message } : {}),
     ...(options.observed_at ? { observed_at: options.observed_at } : {}),
     ...(options.response_span ? { response_span: options.response_span } : {}) };
-  append(loaded, "observed-" + suffix, { delivery });
-  loaded.state.deliveries.push(delivery);
+  const event = append(loaded, "observed-" + suffix, { delivery });
+  loaded.state.deliveries.push({ ...delivery, event_ref: event.event_id });
   return delivery;
 }
 
@@ -211,7 +213,7 @@ test("a marker repair cannot merge several ambiguous legacy turn associations or
   assert.equal(gap.interpretation_ref, repaired.interpretation_id);
   assert.deepEqual(gap.candidate_intake_ids, ["interpretation-first", "interpretation-second"]);
   assert.deepEqual(gap.outgoing_exchange_refs, ["exchange-repair"]);
-  assert.deepEqual(gap.retrieval, { event_id: "event-repair" });
+  assert.deepEqual(gap.retrieval, { mode: "record", records: [{ record_ref: "interpretation-repair", event_ref: "event-repair" }] });
   assert.ok(result.recent_intakes.every(item => item.incoming[0].record.source_excerpt === original.source_excerpt));
 });
 
@@ -239,10 +241,13 @@ test("repeated observations consolidate only an attributed same message; identic
   assert.equal(intake.actual_messages[1].observations.length, 1);
   assert.equal(intake.actual_messages[0].captures[0].text, intake.actual_messages[1].captures[0].text);
   assert.equal(Object.hasOwn(intake.outgoing[0].prepared, "text"), false, "Do not repeat a prepared body already available in actual capture.");
-  assert.ok(intake.actual_messages.every(item => item.emission_order === "unknown"));
+  assert.deepEqual(intake.actual_messages.map(item => item.identity.message_identity), ["source:host:message-a", "source:host:message-b"]);
+  assert.equal(intake.outgoing[0].delivery_resolution.status, "order_unknown");
+  assert.match(intake.outgoing[0].delivery_resolution.reason, /observation append order does not establish emission order/);
+  assert.ok(intake.actual_messages.flatMap(item => item.observations).every(item => item.binding_compatible === false));
 });
 
-test("one actual message observed against two prepared revisions appears once", t => {
+test("one actual message observed against two prepared revisions appears once and requires association reconciliation", t => {
   const loaded = fixture(t), incoming = interpret(loaded, "one");
   const first = prepare(loaded, "first", incoming), second = prepare(loaded, "second", incoming);
   observe(loaded, "first", first, { source_ref: "host:message-a" });
@@ -250,8 +255,17 @@ test("one actual message observed against two prepared revisions appears once", 
   const intake = buildRecentConversation(loaded).recent_intakes[0];
   assert.equal(intake.actual_messages.length, 1);
   assert.equal(intake.actual_messages[0].captures.length, 1);
+  assert.equal(intake.actual_messages[0].captures[0].text, renderExchange(first));
   assert.deepEqual(intake.actual_messages[0].observations.map(item => item.correspondence), ["exact", "different"]);
-  assert.equal(intake.outgoing[1].prepared.text, renderExchange(second));
+  assert.equal(intake.actual_messages[0].identity.status, "identity_conflict");
+  assert.ok(intake.actual_messages[0].observations.every(item => item.binding_compatible === false));
+  for (const [index, exchange] of [first, second].entries()) {
+    assert.equal(intake.outgoing[index].prepared.response_sha256, sha256(renderExchange(exchange)));
+    assert.equal(Object.hasOwn(intake.outgoing[index].prepared, "text"), false);
+    assert.equal(intake.outgoing[index].delivery_resolution.status, "identity_conflict");
+    assert.deepEqual(intake.outgoing[index].retrieval, { mode: "record", records: [{ record_ref: exchange.exchange_id, event_ref: "event-prepare-" + ["first", "second"][index] }] });
+  }
+  assert.deepEqual(intake.unfinished[0].reasons, ["actual_response_requires_reconciliation"]);
 });
 
 test("differing and wrapped actual captures retain their full text and correspondence restrictions", t => {
@@ -270,26 +284,34 @@ test("differing and wrapped actual captures retain their full text and correspon
 
 test("capture failures remain explicit and never fabricate actual text from prepared output", t => {
   const loaded = fixture(t), incoming = interpret(loaded, "one"), exchange = prepare(loaded, "one", incoming);
-  const missing = observe(loaded, "missing", exchange), corrupt = observe(loaded, "corrupt", exchange);
+  const missing = observe(loaded, "missing", exchange, { capture_message: { conversation_ref: "host:conversation", message_ref: "missing", ordinal: 1 } });
+  const corrupt = observe(loaded, "corrupt", exchange, { capture_message: { conversation_ref: "host:conversation", message_ref: "corrupt", ordinal: 2 } });
   fs.unlinkSync(path.join(loaded.root, missing.source_ref));
   fs.writeFileSync(path.join(loaded.root, corrupt.source_ref), "Changed capture.");
   const result = buildRecentConversation(loaded), intake = result.recent_intakes[0];
   assert.deepEqual(result.coverage.capture_problems.map(item => item.status), ["unavailable", "corrupt"]);
   assert.ok(intake.actual_messages.every(item => item.captures.length === 0));
   assert.ok(intake.actual_messages.every(item => item.observations[0].binding_compatible === false));
-  assert.equal(intake.outgoing[0].prepared.text, renderExchange(exchange));
+  assert.equal(Object.hasOwn(intake.outgoing[0].prepared, "text"), false);
+  assert.equal(intake.outgoing[0].prepared.response_sha256, sha256(renderExchange(exchange)));
+  assert.deepEqual(intake.outgoing[0].retrieval, { mode: "record", records: [{ record_ref: exchange.exchange_id, event_ref: "event-prepare-one" }] });
   assert.deepEqual(intake.unfinished[0].reasons, ["actual_capture_unavailable"]);
 });
 
 test("legacy delivery without capture identity or hash remains uncertain even if a path exists", t => {
   const loaded = fixture(t), incoming = interpret(loaded, "one"), exchange = prepare(loaded, "one", incoming);
-  observe(loaded, "first", exchange, { legacy: true });
-  observe(loaded, "second", exchange, { legacy: true });
+  const first = observe(loaded, "first", exchange, { legacy: true });
+  const second = observe(loaded, "second", exchange, { legacy: true });
   const intake = buildRecentConversation(loaded).recent_intakes[0];
-  assert.equal(intake.actual_messages.length, 2);
-  assert.ok(intake.actual_messages.every(item => item.identity.status === "uncertain"));
-  assert.ok(intake.actual_messages.every(item => item.captures.length === 0));
-  assert.ok(intake.actual_messages.every(item => item.observations[0].correspondence === "unverified"));
+  assert.deepEqual(intake.actual_messages, []);
+  assert.deepEqual(intake.outgoing[0].observation_refs, [first.delivery_id, second.delivery_id]);
+  assert.equal(intake.outgoing[0].delivery_resolution.status, "unverified");
+  assert.equal(intake.outgoing[0].delivery_resolution.applicable, false);
+  assert.equal(intake.outgoing[0].prepared.text, renderExchange(exchange));
+  for (const delivery of [first, second]) {
+    assert.equal(fs.readFileSync(path.join(loaded.root, delivery.source_ref), "utf8"), renderExchange(exchange));
+    assert.equal(capturedText(loaded.root, delivery).status, "unavailable");
+  }
   assert.equal(intake.unfinished[0].reasons[0], "actual_response_requires_reconciliation");
 });
 
@@ -300,17 +322,27 @@ test("late observations stay with original intake without claiming capture-time 
   observe(loaded, "first", firstReply, { observed_at: "2099-01-01", source_ref: "a:first" });
   const result = buildRecentConversation(loaded);
   assert.deepEqual(result.recent_intakes.map(item => item.intake_id), ["interpretation-first", "interpretation-second"]);
-  assert.equal(result.recent_intakes[0].actual_messages[0].identity.source_ref, "a:first");
-  assert.equal(result.recent_intakes[0].actual_messages[0].emission_order, "unknown");
+  assert.equal(result.recent_intakes[0].actual_messages[0].identity.message_identity, "source:a:first");
+  assert.equal(result.recent_intakes[0].actual_messages[0].observations[0].observed_at, "2099-01-01");
+  assert.equal(result.recent_intakes[1].actual_messages[0].observations[0].observed_at, "1900-01-01");
+  assert.match(result.coverage.outgoing_order, /order across intakes, is unknown unless established by source evidence/);
 });
 
-test("conflicting retained bodies for the same attributed message remain separately visible", t => {
+test("conflicting retained bodies preserve both exact locators and require reconciliation", t => {
   const loaded = fixture(t), incoming = interpret(loaded, "one"), exchange = prepare(loaded, "one", incoming);
-  observe(loaded, "original", exchange, { source_ref: "host:same" });
-  observe(loaded, "conflict", exchange, { source_ref: "host:same", text: "A conflicting source capture." });
-  const message = buildRecentConversation(loaded).recent_intakes[0].actual_messages[0];
-  assert.equal(message.captures.length, 2);
-  assert.match(message.warning, /conflicting retained captures/);
+  const original = observe(loaded, "original", exchange, { source_ref: "host:same" });
+  const conflict = observe(loaded, "conflict", exchange, { source_ref: "host:same", text: "A conflicting source capture." });
+  const intake = buildRecentConversation(loaded).recent_intakes[0], message = intake.actual_messages[0];
+  assert.equal(message.identity.status, "identity_conflict");
+  assert.deepEqual(message.captures, []);
+  assert.match(message.warning, /same attributed reply has conflicting captured identity, bytes or order/);
+  assert.deepEqual(message.observation_refs, [original.delivery_id, conflict.delivery_id]);
+  assert.deepEqual(message.observations.map(item => item.retrieval), [original, conflict].map(delivery => ({ mode: "record",
+    records: [{ record_ref: delivery.delivery_id, event_ref: "event-observed-" + (delivery === original ? "original" : "conflict") }] })));
+  assert.ok(message.observations.every(item => item.binding_compatible === false));
+  assert.deepEqual(capturedText(loaded.root, original), { status: "available", text: renderExchange(exchange) });
+  assert.deepEqual(capturedText(loaded.root, conflict), { status: "available", text: "A conflicting source capture." });
+  assert.deepEqual(intake.unfinished[0].reasons, ["actual_response_requires_reconciliation"]);
 });
 
 test("live normalized journal updates preserve the source marker and exact input at its original intake", t => {

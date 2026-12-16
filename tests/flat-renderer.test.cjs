@@ -2,7 +2,7 @@
 // These synthetic captures test binding and replay, not real host emission.
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
-const { renderExchange } = require("../scripts/lib/exchanges.cjs");
+const { renderExchange, RENDERER } = require("../scripts/lib/exchanges.cjs");
 const FLAT_RENDERER = "lead-markdown-v7";
 const { sha256 } = require("../scripts/lib/files.cjs");
 const store = require("../scripts/lib/store.cjs"), author = require("../scripts/lib/authoring.cjs");
@@ -109,7 +109,7 @@ test("v6 optional status and ordered options still validate, export and retry in
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), before);
 });
 
-test("an exact pre-upgrade submit retry with an omitted renderer retains v6 while new submissions default to v10", t => {
+test("an exact pre-upgrade submit retry with an omitted renderer retains v6 while new submissions use the current renderer", t => {
   const root = project(t), interpretation = f.interpret(root, "old-submit", direct);
   const input = { at: store.context(root, { mode: "brief" }).state_token, op: "exchange_prepared",
     exchange: { turn_id: interpretation.turn_id, interpretation_ref: interpretation.interpretation_id, basis_refs: [], completed_work_refs: [],
@@ -125,5 +125,5 @@ test("an exact pre-upgrade submit retry with an omitted renderer retains v6 whil
   assert.equal(retry.renderer, "lead-markdown-v6");
   assert.equal(retry.response_sha256, committed.response_sha256);
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), before);
-  assert.equal(author.build({ ...input, at: store.context(root, { mode: "brief" }).state_token }).request.payload.exchange.renderer, "lead-markdown-v10");
+  assert.equal(author.build({ ...input, at: store.context(root, { mode: "brief" }).state_token }).request.payload.exchange.renderer, RENDERER);
 });

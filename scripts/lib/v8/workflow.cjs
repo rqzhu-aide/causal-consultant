@@ -6,10 +6,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { fail, canonical, sha256, safePath, ensureDirectory, readFile, writeNew } = require("../files.cjs");
 const records = require("./records.cjs");
+const conditions = require("./scope-conditions.cjs");
 const layout = require("../response-layout.cjs");
 const { validatePlanStructure } = require("../plan-validation.cjs");
 const { validateAssignment } = require("../model.cjs");
-const RENDERER = "lead-markdown-v11";
+const RENDERER = "lead-markdown-v14";
+const RESPONSE_ARRAYS = ["user_questions", "explanations", "questions", "next_steps"];
+const RESPONSE_FIELDS = [...RESPONSE_ARRAYS, "findings", "status"];
 const array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const sequence = ref => /^e[1-9]\d*$/.test(ref || "") ? Number(ref.slice(1)) : 0;
 const base = ref => typeof ref === "string" ? ref.split("@")[0] : ref;
@@ -150,13 +153,7 @@ function basisBindings(loaded, refs) {
 }
 function currentScope(loaded, scope) {
   if (scope.ref && (loaded.state.action_scopes || []).some(other => other.supersedes === scope.ref)) fail("STALE_SCOPE", "This proposal was replaced by a later scope.");
-  const entities = Object.values(records.COLLECTIONS).flatMap(config => loaded.state[config.collection] || []);
-  for (const binding of scope.basis_versions) {
-    if (resolve(loaded, binding.ref).event_ref !== binding.event_ref) fail("STALE_SCOPE", "A bound scientific record changed: " + binding.ref);
-    if (entities.some(record => record.supersedes === binding.ref)) fail("STALE_SCOPE", "A bound scientific record was superseded: " + binding.ref);
-  }
-  const bindings = basisBindings(loaded, scope.basis_versions.map(item => item.ref));
-  if (canonical(bindings.slice().sort((a, b) => a.ref.localeCompare(b.ref))) !== canonical(scope.basis_versions.slice().sort((a, b) => a.ref.localeCompare(b.ref)))) fail("STALE_SCOPE", "The scope's scientific basis changed; reconcile the affected proposal.");
+  conditions.scopeBindings(loaded, scope);
   return scope;
 }
 function retain(root, relative, bytes) {
@@ -245,7 +242,8 @@ function currentReply(loaded, ref) {
   const superseded = new Set(members.filter(item => item.source.kind === "assistant_recorded" || item.items?.length).map(item => item.supersedes_recording_ref).filter(Boolean));
   const interpretations = members.filter(item => item.source.kind === "assistant_recorded" && !superseded.has(item.ref));
   if (interpretations.length > 1) return conflict("Competing actual-message interpretations remain unresolved.");
-  let effective = interpretations[0] || members.at(-1);
+  const populatedCaptures = members.filter(item => item.source.kind === "host_capture" && item.items?.length && !superseded.has(item.ref));
+  let effective = interpretations[0] || populatedCaptures.at(-1) || members.at(-1);
   const anchors = [...new Set(members.map(item => item.before_user).filter(Boolean))];
   const drafts = [...new Set(members.map(item => item.prepared).filter(Boolean))];
   if (anchors.length > 1 || drafts.length > 1) return conflict("Same-reply observations disagree about conversation identity or order.");
@@ -299,6 +297,24 @@ function permission(loaded, scopeRef) {
 }
 function prepare(loaded, type, value, id) {
   const data = structuredClone(value);
+  // Fill only whole omitted assignments from their already selected owner.
+  // Explicit partial or conflicting assignments keep their ordinary validation.
+  if (type === "scope" && !Object.hasOwn(data, "assignment")) {
+    if (data.action === "analysis") {
+      object(data.execution, "execution"); text(data.execution.design_id, "execution.design_id");
+      data.assignment = { specialist_id: "design_worker", operation: "execution", design_id: data.execution.design_id };
+      if (Object.hasOwn(data.execution, "additional_design_ids")) data.assignment.additional_design_ids = structuredClone(data.execution.additional_design_ids);
+    } else if (data.action === "report") data.assignment = { specialist_id: "report_writer", operation: "reporting" };
+  }
+  if (data.next_action?.kind === "specialist" && data.next_action.scope_ref && !Object.hasOwn(data.next_action, "assignment"))
+    data.next_action.assignment = structuredClone(scopeFor(loaded, data.next_action.scope_ref).assignment);
+  if (type === "review" && data.responds_to && !Object.hasOwn(data, "assignment")) {
+    const selected = new Map(handles(loaded, data.responds_to).map(item => item.entry.data.next_action)
+      .filter(action => action?.kind === "specialist" && action.assignment)
+      .map(action => [canonical(action.assignment), action.assignment]));
+    if (selected.size === 1) data.assignment = structuredClone(selected.values().next().value);
+  }
+  conditions.prepare(loaded, overlay(loaded, { id, type, data }), type, data, id);
   if (type === "scope") {
     object(data.terms, "terms"); object(data.execution, "execution");
     if (!["analysis", "report"].includes(data.action)) fail("INVALID_INPUT", "Scopes protect analysis or report work.");
@@ -315,10 +331,12 @@ function prepare(loaded, type, value, id) {
     data.scope_sha256 = sha256(canonical(data));
   }
   if (type === "reply_prepared") {
-    data.renderer ||= RENDERER;
+    if (data.renderer !== undefined && data.renderer !== RENDERER)
+      fail("UNSUPPORTED_RENDERER", "Omit renderer on new replies or use " + RENDERER + ".");
+    data.renderer = RENDERER;
     data.response ||= {};
     object(data.response, "response");
-    for (const key of ["user_questions", "explanations", "questions", "next_steps"]) {
+    for (const key of RESPONSE_ARRAYS) {
       data.response[key] ||= [];
       if (!Array.isArray(data.response[key])) fail("INVALID_INPUT", "response." + key + " must be an array.");
     }
@@ -330,19 +348,51 @@ function prepare(loaded, type, value, id) {
       if (option.proposal || option.execution_plan || option.scope_file) fail("INVALID_INPUT", "Prepared options reference one scope; its terms and link are generated.");
     }
   }
-  if (type === "reply_recorded") { object(data.source, "source"); data.items ||= []; prepareCapture(loaded, data, id); }
+  if (type === "reply_recorded") {
+    object(data.source, "source");
+    const fromPrepared = Object.hasOwn(data, "items_from_prepared");
+    let prepared;
+    if (fromPrepared) {
+      if (data.items_from_prepared !== true || Object.hasOwn(data, "items") || data.source.kind !== "host_capture")
+        fail("INVALID_INPUT", "items_from_prepared requires true, a host capture and no items property. Use an explicit item map for other recordings.");
+      prepared = entryFor(loaded, data.prepared);
+      if (prepared?.type !== "reply_prepared") fail("UNKNOWN_REFERENCE", "items_from_prepared requires an explicitly named saved prepared reply. Use an explicit item map otherwise.");
+      text(data.before_user, "items_from_prepared before_user"); incoming(loaded, data.before_user);
+    }
+    data.items ||= [];
+    prepareCapture(loaded, data, id);
+    if (fromPrepared) {
+      const rendered = render(loaded, prepared);
+      const comparable = value => normalizeLines(value).replace(/\n$/, "");
+      if (comparable(captureText(loaded, data)) !== comparable(rendered.response_markdown))
+        fail("CAPTURE_MAPPING_MISMATCH", "The whole captured message differs from the named prepared reply. Record its actual wording with an explicit item map.");
+      data.items = rendered.response_items.map(item => {
+        const mapped = { kind: item.kind, text: item.text };
+        if (item.display_label != null) mapped.label = item.display_label;
+        for (const key of ["question_ref", "scope_ref"]) if (item[key]) mapped[key] = item[key];
+        if (item.kind === "answer") mapped.answer_status = prepared.data.response.user_questions[Number(item.source_path.match(/\[(\d+)\]/)[1])].status;
+        if (item.kind === "findings") mapped.work_refs = structuredClone(prepared.data.response.findings.work_refs);
+        return mapped;
+      });
+      delete data.items_from_prepared;
+    }
+  }
   return data;
 }
 function render(loaded, entry) {
   if (entry.type !== "reply_prepared") return {};
   const exchange = structuredClone(entry.data);
-  if (exchange.renderer !== RENDERER) fail("UNSUPPORTED_RENDERER", "Unsupported v8 response renderer: " + exchange.renderer);
+  const renderer = exchange.renderer === "lead-markdown-v11" ? layout.renderV11Exchange
+    : exchange.renderer === "lead-markdown-v12" ? layout.renderV12Exchange
+    : exchange.renderer === "lead-markdown-v13" ? layout.renderV13Exchange
+    : exchange.renderer === RENDERER ? layout.renderV14Exchange : null;
+  if (!renderer) fail("UNSUPPORTED_RENDERER", "Unsupported v8 response renderer: " + exchange.renderer);
   for (const option of exchange.response.next_steps) if (option.scope_ref) {
     const scope = scopeFor(loaded, option.scope_ref);
     option.proposal = scope.terms;
     option.scope_file = path.resolve(loaded.root, "scopes", option.scope_ref + ".md").replace(/\\/g, "/");
   }
-  return { response_markdown: layout.renderV11Exchange(exchange), response_items: layout.responseItems(exchange),
+  return { response_markdown: renderer(exchange), response_items: layout.responseItems(exchange),
     ...require("../writing.cjs").responseFeedback(exchange, { optionLimit: 50 }) };
 }
 function validate(loaded, entry) {
@@ -482,7 +532,9 @@ function validateResponse(loaded, entry, context) {
     return record.kind === "evidence" && record.body.kind === "user_statement" && closingSources.has(record.body.source_ref);
   };
   object(response, "response");
-  for (const key of ["user_questions", "explanations", "questions", "next_steps"]) if (!Array.isArray(response[key])) fail("INVALID_INPUT", "response." + key + " must be an array.");
+  const unknown = Object.keys(response).filter(key => !RESPONSE_FIELDS.includes(key));
+  if (unknown.length) fail("INVALID_INPUT", "Unknown response fields: " + unknown.join(", ") + ". Allowed fields: " + RESPONSE_FIELDS.join(", ") + ".");
+  for (const key of RESPONSE_ARRAYS) if (!Array.isArray(response[key])) fail("INVALID_INPUT", "response." + key + " must be an array.");
   for (const answer of response.user_questions) {
     const resolved = local(loaded, entry, answer.question_ref), question = resolved.body;
     if (resolved.kind !== "question" || question.origin !== "user") fail("INVALID_INPUT", "User-facing answers must refer to user-origin questions.");
@@ -500,8 +552,9 @@ function validateResponse(loaded, entry, context) {
     const question = local(loaded, entry, item.question_ref);
     if (question.kind !== "question" || question.body.origin === "user") fail("INVALID_INPUT", "Consultant questions require their own canonical question identity.");
     text(item.text, "question text");
+    for (const key of ["why", "needed"]) if (Object.hasOwn(item, key)) text(item[key], "question." + key);
   }
-  if (response.status !== undefined) text(response.status, "preceding-turn summary");
+  text(response.status, "response.status");
   if (response.findings) {
     text(response.findings.summary, "findings.summary");
     strings(response.findings.diagnostics, "findings.diagnostics"); strings(response.findings.limitations, "findings.limitations"); strings(response.findings.work_refs, "findings.work_refs", true);
@@ -525,7 +578,8 @@ function validateResponse(loaded, entry, context) {
   const covered = new Set(response.user_questions.map(item => item.question_ref));
   for (const question of context.state.questions) if (question.origin === "user" && (question.basis_refs || []).some(fromClosing) && !covered.has(question.question_id)) fail("UNANSWERED_USER_QUESTION", "Answer or explicitly retain the closing user's question: " + question.question_id);
   const rendered = render(loaded, entry);
-  if (!rendered.response_items.length) fail("EMPTY_RESPONSE", "A prepared reply must contain visible content.");
+  if (!layout.plainSummary(response.status) || rendered.response_diagnostics?.some(issue => issue.item_kind === "summary"))
+    fail("INVALID_INPUT", "Write response.status as one plain paragraph of at most 50 visible words, without headings, lists, labels or leading icons.");
   const discussedRuns = new Set(linkedRunRefs(context, response.findings?.work_refs, entry.id));
   for (const run of loaded.state.runs || []) if (run.kind === "analysis" && run.phase === "completed" && sameRound(loaded, run.responds_to, entry.data.responds_to) && !discussedRuns.has(run.ref)) fail("FINDINGS_DISCUSSION_REQUIRED", "Closeout must present completed analysis findings and limits.");
 }
@@ -541,8 +595,10 @@ function requireWorkDirection(loaded, respondsTo, scopeRef, decisionRef) {
     if (selectedScope !== scopeRef || (action.decision || action.authorization_ref) !== decisionRef) fail("DIRECTION_CHANGED", "Current direction does not select this exact accepted scope.");
     const scope = scopeFor(loaded, scopeRef), selected = permission(loaded, scopeRef);
     if (selected.status !== "accepted" || selected.decision_ref !== decisionRef) fail("INVALID_AUTHORIZATION", selected.reason || "The scope is not currently accepted.");
+    if (conditions.prerequisites(loaded, scopeRef).length) fail("QUESTION_BEFORE_WORK", "Resolve the recorded prerequisite for this accepted scope before dependent work.");
     if (canonical(action.assignment) !== canonical(scope.assignment)) fail("ASSIGNMENT_MISMATCH", "Work must follow the accepted scope's assignment.");
   }
   return latest;
 }
-module.exports = { prepare, validate, render, currentReply, permission, planFor, scopeFor, currentScope, basisBindings, latestDirection, requireWorkDirection, captureText, validateFinding, linkedRunRefs };
+module.exports = { RENDERER, prepare, validate, render, currentReply, permission, planFor, scopeFor, currentScope, basisBindings, latestDirection, requireWorkDirection, captureText, validateFinding, linkedRunRefs,
+  scopePrerequisites: conditions.prerequisites, scopeBindings: conditions.scopeBindings };

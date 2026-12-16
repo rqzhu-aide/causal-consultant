@@ -14,6 +14,7 @@ Context only. Relevant when the target concerns action choice, prioritization, t
 
 - A CATE estimate is not a policy. A policy needs an action set, decision-time information set, cost/harm model, and feasibility constraints.
 - Obtain accessible decision-defining constraints before freezing a final rule. Clearly scoped preliminary effects or conditional policies do not settle a choice that still depends on unknown costs or capacity.
+- For a ranked rule with a hard cap, preserve accepted eligibility, ranking and decision standard. Stop when slots or eligible groups run out; apply the agreed tie-break inside whichever group crosses the cap, including the first. An unagreed tie-break or intake adaptation remains a proposal. A different intake mix can change allocation and policy value; keep the study estimate tied to the mix and rule evaluated.
 - Rule features must be observable at decision time and available in the intended deployment setting.
 - Budgeted allocation can favor stable moderate effects over unstable high predicted effects.
 - A learned rule should be compared against treat-all, treat-none, and current/default practice before it is framed as useful.
@@ -55,4 +56,6 @@ Context only. Relevant when the target concerns action choice, prioritization, t
 
 ## Boundary Language
 
-Use "decision support" rather than "deployment rule" unless the policy has validated decision-time features, support, uncertainty, and harm constraints. Use "transported under measured effect-modifier assumptions" rather than broad generalizability when target support is limited.
+Report what the evaluated rule achieved in the study. Before recommending it for local decisions, establish who or what produced the study records. If their origin is unknown and local use depends on it, ask whether they describe actual decisions in that population, a different population, or a simulation. With applicable data, assess decision-time inputs, population support, uncertainty and harm constraints. Give the study result even when local use remains conditional.
+
+Use "transported under measured effect-modifier assumptions" rather than broad generalizability when target support is limited.

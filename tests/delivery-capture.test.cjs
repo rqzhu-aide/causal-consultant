@@ -98,6 +98,20 @@ test("unreviewed prose wrappers remain visible but cannot bind options", t => {
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), before);
 });
 
+test("distinct draft and reply file IDs stay distinct above the safe integer range", t => {
+  const { root, prepared } = setup(t);
+  const actual = path.join(root, "actual.txt");
+  fs.writeFileSync(actual, prepared.rendered_response);
+  const ids = new Map([[actual, 2n ** 53n], [path.join(root, prepared.response_path), 2n ** 53n + 1n]]);
+  const stat = fs.statSync;
+  t.mock.method(fs, "statSync", (file, options) => {
+    const info = stat(file, options);
+    if (ids.has(file)) info.ino = options?.bigint ? ids.get(file) : Number(ids.get(file));
+    return info;
+  });
+  assert.equal(observe(root, captureRequest(root)).correspondence, "exact");
+});
+
 test("an intact reply with reviewed surrounding prose supports the later choice", t => {
   const { root, prepared } = setup(t);
   const prefix = "Résumé of our discussion follows.\n\n";

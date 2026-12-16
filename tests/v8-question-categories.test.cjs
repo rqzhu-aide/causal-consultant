@@ -52,7 +52,8 @@ function answeredProject(t, options = {}) {
   next_action: { kind: "lead_only", reason: "Explain the supported description." } }).entry_ref;
   const status = options.pending ? "pending" : "answered";
   const prepare = (respondsTo, overrides = {}) => f.save("reply_prepared", { responds_to: respondsTo,
-    response: { user_questions: [{ question_ref: "q1", status, answer: ANSWER, basis_refs: ["f1@" + handling], ...overrides }] } }).entry_ref;
+    response: { status: "You asked what the supplied outcome measurements establish.",
+      user_questions: [{ question_ref: "q1", status, answer: ANSWER, basis_refs: ["f1@" + handling], ...overrides }] } }).entry_ref;
   const prepared = prepare(handling), before = f.user("Continue with the relevant next step.");
   const actual = f.save("reply_recorded", { prepared, before_user: before,
     source: { kind: "assistant_recorded", locator: "synthetic:assistant-1" }, items: [{ kind: "answer", text: ANSWER,

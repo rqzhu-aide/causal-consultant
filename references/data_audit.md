@@ -19,14 +19,20 @@ do not verify measurement definitions, measurement levels or sample eligibility.
 Check consequential discrepancies against construction documentation. Distinguish
 rows from distinct study units: repeated rows may represent the same unit, and
 a value attached to each row may have been measured for a larger area. A valid
-panel does not establish exogeneity or parallel trends. Do not convert blanks
+panel does not establish exogeneity or parallel trends. Carry these definitions
+into consequential construction: whether a key is local or globally identifying;
+whether a row's value measures that unit or a larger area; the period described,
+measurement and availability times; and the needed denominator, units and code
+direction. Keep undocumented categories as codes. Distinguish a fraction in the
+observed subset from a population estimate requiring assumptions. Use only the
+distinctions relevant to the quantity, not a new checklist for every variable.
+Do not convert blanks
 to zero, silently drop duplicates or infer an unobserved event from a missing record.
 
-Audit diagnostics can inspect distributions, missingness, recurrence and
-exposure-only support. No target exposure-outcome contrast, adjusted/subgroup
-effect or target model, even under a diagnostic label. Those require a planned
-authorized design-worker execution under [authorizations.md](authorizations.md).
-Policy learning/value and outcome-based subgroup selection share that boundary.
+From the first data operation, apply the single [inspection boundary](authorizations.md#which-work-is-protected):
+marginal distributions, missingness, recurrence and exposure-only support are inspection;
+informal target contrasts and first-stage effects require the presented analysis
+scope and later selection. A diagnostic label does not change what was computed.
 Separate checked construction findings from causal or inferential implications
 that still need assessment. Return the unresolved premise, any attainable check
 and the remaining condition on the claim; reuse adequate assessment where available.
@@ -73,7 +79,10 @@ Retain facts needed later in concise evidence; link detailed inventories and che
 In existing evidence summaries/limitations, retain inspected source/version and
 documentation; population, row unit, keys/linkage, measurement definitions, levels
 and timing, selection/missingness, unresolved construction discrepancies and
-unchecked scope. Attribute user accounts and assumptions.
+unchecked scope. Attribute user accounts and assumptions. Reuse these definitions
+when constructing or interpreting quantities; do not substitute a suggestive
+column name or reread an already adequate source. Request or inspect an attainable
+dictionary or construction source when it could change the quantity's meaning.
 Record known file hashes for reuse; hashes identify bytes, not meaning.
 Use [study records](memory-records.md#study-and-user-records) when supplying evidence
 or strategy changes and [question records](memory-records.md#questions) when updating

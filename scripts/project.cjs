@@ -45,8 +45,55 @@ function readInput(file, command) {
   try { return JSON.parse(fs.readFileSync(file === "-" ? 0 : file, "utf8")); }
   catch (error) { fail("INVALID_INPUT", "Could not read JSON input: " + error.message); }
 }
-function operationHelp(command) {
+function helpSelectors(argv) {
+  const selectors = {};
+  for (let i = 0; i < argv.length; i++) {
+    const option = argv[i], key = option.slice(2);
+    if (!["--op", "--action"].includes(option)) fail("INVALID_INPUT", "Unknown help selector: " + option + ". Use --op and, for scope, --action.");
+    if (Object.hasOwn(selectors, key)) fail("INVALID_INPUT", "Duplicate help selector: " + option + ".");
+    if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) fail("INVALID_INPUT", "Missing value for help selector: " + option + ".");
+    selectors[key] = argv[++i];
+  }
+  return selectors;
+}
+function selectedSubmitHelp(selectors) {
+  const { CATALOG } = require("./lib/model.cjs");
+  const allowed = selectors.op === "scope" && ["analysis", "report"].includes(selectors.action)
+    || selectors.op === "review" && !Object.hasOwn(selectors, "action");
+  if (!allowed) fail("INVALID_INPUT", "Unsupported submit help selection. Use --op scope --action analysis, --op scope --action report, or --op review.");
+  const example = selectors.op === "review" ? {
+    at: "<state_token>", op: "review", responds_to: "<selected-specialist-handling-entry>",
+    summary: "<bounded assessment and its main qualification>", question_addressed: "<question actually assessed>",
+    work_performed: ["<work actually performed>"], findings: ["<finding supported by that work>"],
+    limitations: ["<remaining scientific limitation>"], evidence_refs: ["<supporting-evidence>"], work_refs: ["<assessed-run>"]
+  } : {
+    at: "<state_token>", op: "scope", action: selectors.action,
+    terms: { target: "<explicit scientific target>", population: "<target population>", evidence: "<available evidence and limits>",
+      approach: "<chosen estimator or synthesis approach>", checks: ["<scientific check>"], outputs: "<intended outputs>", claim_boundary: "<permitted interpretation and limits>" },
+    execution: selectors.action === "analysis" ? {
+      inputs: [{ source_ref: "<input-source-locator>", path: "<source-path-from-case-root>" }], treatment: "<treatment definition>",
+      comparator: "<comparator definition>", outcome: "<outcome definition>", timing: "<measurement and follow-up timing>",
+      estimand: "<estimand>", design_id: "<chosen-design-from-allowed-catalog>", exclusions: []
+    } : {
+      inputs: [{ source_ref: "<input-source-locator>", path: "<source-path-from-case-root>" }], evidence_refs: ["<input-evidence>"], format: "<report format>"
+    },
+    basis_refs: ["<current-source-linked-target-decision>", "<input-evidence>"],
+    ...(selectors.action === "report" ? { findings_refs: ["<existing-assessed-work>"] } : {})
+  };
+  return { ok: true, version, command: "submit", journal_format: v8.FORMAT, selectors: { ...selectors },
+    usage: "node scripts/project.cjs submit --project-root <folder> --input <project>/scratch/request.json", example_input: example,
+    field_shape_note: selectors.op === "review"
+      ? "Replace angle-bracket placeholders with the existing handling and actual assessed work. Omitted assignment reuses the sole complete specialist assignment directly selected by responds_to; otherwise supply the complete assignment. work_refs may be [] when no managed run was assessed. A review creates no permission and does not substitute for a run."
+      : "Replace angle-bracket placeholders with the chosen science and saved sources. terms.outputs is text; terms.checks and analysis execution.exclusions are arrays. Keep shared target, population and estimator terms in terms, without duplicates in execution. Analysis execution still names the chosen design; omitted assignment supplies only the forced role/operation and copied design fields.",
+    source_paths: "Relative source paths resolve from the case root, not the shell working directory. Existing absolute source paths are supported. Analysis and report inputs name the source locator in source_ref and the actual file in path. Report execution.evidence_refs names selected evidence record IDs; match each report input source_ref to its evidence record's source_ref locator for evidence-byte checking. Analysis scopes freeze input hashes, and run checks retain original/snapshot agreement. Managed output paths follow their separate containment rule.",
+    allowed_catalog: structuredClone(CATALOG), reference: selectors.op === "scope" ? "references/authorizations.md" : "references/authoring.md" };
+}
+function operationHelp(command, selectors) {
   if (!Object.hasOwn(COMMAND_OPTIONS, command)) commandError(command, "Unknown help command: " + command + ".");
+  if (selectors) {
+    if (command !== "submit") fail("INVALID_INPUT", "Operation-specific help selectors are supported for help submit only.");
+    return selectedSubmitHelp(selectors);
+  }
   const examples = {
     context: { mode: "brief" },
     submit: { at: "<state_token>", op: "memory_updated", changes: { evidence: [{ evidence_id: "<existing-evidence-id>", patch: { limitations: ["The source describes assignment but does not independently verify it."] } }] } },
@@ -80,11 +127,12 @@ function operationHelp(command) {
     ...(COMMAND_OPTIONS[command].includes("output-format") ? { output_formats: ["compact-v2", "compact-v1", "legacy"], default_output_format: "compact-v2 for v8; legacy for v7" } : {}),
     ...(command === "context" ? { exact_record_example: { mode: "record", records: ["q1@e12"] },
       exact_record_output: "v8 returns the exact saved definition; v7 keeps its record_ref/event_ref interface in references/v7/memory.md." } : {}),
-    reference: ["start-run", "write-run-file", "finalize-run", "fail-run", "abandon-run", "verify"].includes(command) ? "references/runs.md" : "references/authoring.md" };
+    reference: ["start-run", "write-run-file", "finalize-run", "fail-run", "abandon-run", "verify"].includes(command) ? "references/runs.md"
+      : command === "observe-exchange" ? "references/delivery.md" : "references/authoring.md" };
 }
 function main(argv) {
   if (argv.length === 1 && argv[0] === "--help") argv = ["help"];
-  if (argv.length === 2 && argv[0] === "help") return operationHelp(argv[1]);
+  if (argv.length >= 2 && argv[0] === "help") return operationHelp(argv[1], argv.length > 2 ? helpSelectors(argv.slice(2)) : undefined);
   if (argv.length === 2 && argv[1] === "--help") return operationHelp(argv[0]);
   const { command, options } = args(argv);
   if (!command || command === "help") {

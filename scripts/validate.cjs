@@ -43,7 +43,7 @@ function validate(directory = root) {
   demand(Array.isArray(pkg.files) && JSON.stringify([...pkg.files].sort()) === JSON.stringify([...PACKAGE_ENTRIES].sort()),
     "package.json files must contain only the declared skill distribution entries");
   const skill = read("SKILL.md");
-  demand(/^8\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version), "Expected a v8 package version");
+  demand(/^9\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version), "Expected a v9 package version");
   demand(!pkg.dependencies || Object.keys(pkg.dependencies).length === 0, "Runtime dependencies need explicit review");
   const metadata = skill.match(/^---\nname: causal-consultant\ndescription: [^\n]+\nmetadata:\n  version: "([^"\n]+)"\n---\n/);
   demand(metadata, "Invalid skill metadata");

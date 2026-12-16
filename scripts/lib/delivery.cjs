@@ -108,8 +108,8 @@ function rejectPreparedSource(root, source, state) {
     if (path.relative(left, right) === "") return true;
     try {
       if (path.relative(fs.realpathSync.native(left), fs.realpathSync.native(right)) === "") return true;
-      const a = fs.statSync(left), b = fs.statSync(right);
-      return a.ino !== 0 && a.dev === b.dev && a.ino === b.ino;
+      const a = fs.statSync(left, { bigint: true }), b = fs.statSync(right, { bigint: true });
+      return a.ino !== 0n && a.dev === b.dev && a.ino === b.ino;
     } catch { return false; }
   };
   for (const exchange of state.exchanges || []) {

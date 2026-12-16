@@ -29,20 +29,29 @@ function project(t, options = {}) {
   const status = options.canonical || "open";
   const handling = save("knowledge", { user_message: user, updates: [{ as: "question", kind: "question",
     origin: "user", category: "study_goal", statement: QUESTION, status, reason: status === "open" ? "Household consumption remains unknown."
-      : "The supplied source or explicit withdrawal establishes this disposition.", basis_refs: [user] }],
+      : "The supplied source or explicit withdrawal establishes this disposition.", basis_refs: [user] },
+    ...(options.secondQuestion ? [{ kind: "question", origin: "user", category: "analysis_modeling",
+      statement: "Does clustering change the uncertainty calculation?", status: "open", basis_refs: [user] }] : []),
+    ...(options.answerSource ? [{ kind: "evidence", evidence_kind: "user_statement", source_ref: user,
+      summary: "The supplied outcome account." }] : [])],
     selection: { knowledge_refs: ["@question"], work_refs: [] },
     next_action: { kind: "lead_only", reason: "Explain the source boundary." } });
-  const prepare = (respondsTo, answerStatus = "pending", answer = PARTIAL, basis = user) =>
-    save("reply_prepared", { responds_to: respondsTo, response: { user_questions: [{ question_ref: "q1",
-      status: answerStatus, answer, basis_refs: [basis] }] } });
+  const prepare = (respondsTo, answerStatus = "pending", answer = PARTIAL, basis = options.answerSource ? "f1" : user) =>
+    save("reply_prepared", { responds_to: respondsTo, response: {
+      status: "The original rollout question concerned village living standards and household consumption.",
+      user_questions: [{ question_ref: "q1", status: answerStatus, answer, basis_refs: [basis] },
+        ...(options.secondQuestion ? [{ question_ref: "q2", status: "pending", answer: "The clustering question remains pending.",
+          basis_refs: [user] }] : [])] } });
   const prepared = options.noPrepared ? undefined : prepare(handling, disposition[status]);
   const before = save("user_message", { text: options.nextText || "Continue with the relevant next step.",
     source: "synthetic:user-2", complete: true });
   const record = (draft, anchor, items, locator = "synthetic:assistant-1") => save("reply_recorded", {
     ...(draft ? { prepared: draft } : {}), before_user: anchor,
     source: { kind: "assistant_recorded", locator }, items });
-  const actual = options.deferActual ? undefined : record(prepared, before, options.items || [{ kind: "answer",
-    label: "A1", text: PARTIAL, question_ref: "q1", answer_status: options.actual || disposition[status] }]);
+  const kind = options.kind || "answer";
+  const actual = options.deferActual ? undefined : record(prepared, before, options.items || [{ kind,
+    ...(kind === "answer" ? { label: "A1" } : {}), text: PARTIAL,
+    question_ref: "q1", answer_status: options.actual || disposition[status] }]);
   return { root, save, requests, user, handling, prepared, before, actual, prepare, record };
 }
 const brief = f => views.build(store.read(f.root));
@@ -51,8 +60,8 @@ const question = view => view.sections.flatMap(section => section.items)
 const communication = f => question(brief(f)).communication;
 const journal = f => fs.readFileSync(path.join(f.root, "journal.jsonl"));
 
-test("current mapped pending answer stays visible with its open remainder", t => {
-  const f = project(t), loaded = store.read(f.root), before = journal(f);
+for (const kind of ["answer", "other"]) test("current mapped pending " + kind + " stays visible with its open remainder", t => {
+  const f = project(t, { kind }), loaded = store.read(f.root), before = journal(f);
   const view = views.build(loaded), item = question(view);
   assert.equal(item.status, "open");
   assert.equal(item.reason, "Household consumption remains unknown.");
@@ -63,7 +72,21 @@ test("current mapped pending answer stays visible with its open remainder", t =>
   assert.match(JSON.stringify(focused), /"communication":\{[^}]*"status":"pending"/);
   assert.deepEqual(journal(f), before);
   assert.deepEqual(store.read(f.root).state, loaded.state);
+  assert.deepEqual(store.read(f.root).entries.find(entry => entry.id === f.actual).data.items,
+    [{ kind, ...(kind === "answer" ? { label: "A1" } : {}), text: PARTIAL, question_ref: "q1", answer_status: "pending" }]);
 });
+
+for (const canonical of ["open", "answered", "retired"]) for (const noPrepared of [false, true])
+  test("unsectioned " + disposition[canonical] + " mapping is recognized " + (noPrepared ? "without" : "with") + " a draft", t => {
+    const f = project(t, { kind: "other", canonical, noPrepared });
+    const current = communication(f), actual = store.read(f.root).entries.find(entry => entry.id === f.actual);
+    assert.equal(current.status, disposition[canonical]);
+    assert.equal(current.answered_question_ref, "q1@e2");
+    assert.equal(actual.data.items[0].kind, "other");
+    assert.equal(Object.hasOwn(actual.data.items[0], "label"), false);
+    assert.equal(actual.data.items[0].text, PARTIAL);
+    assert.equal(question(brief(f)).status, canonical);
+  });
 
 for (const [name, options] of [
   ["without a prepared draft", { noPrepared: true }],
@@ -85,15 +108,51 @@ for (const [name, options] of [
   ["withdrawn against an open question", { actual: "withdrawn" }],
   ["answered against an open question", { actual: "answered" }],
   ["answered against a retired question", { canonical: "retired", actual: "answered" }],
-  ["withdrawn against an answered question", { canonical: "answered", actual: "withdrawn" }]
+  ["withdrawn against an answered question", { canonical: "answered", actual: "withdrawn" }],
+  ["unsectioned item missing question mapping", { items: [{ kind: "other", text: PARTIAL, answer_status: "pending" }] }],
+  ["unsectioned item missing disposition", { items: [{ kind: "other", text: PARTIAL, question_ref: "q1" }] }],
+  ["unsectioned item with only a status alias", { items: [{ kind: "other", text: PARTIAL, question_ref: "q1", status: "pending" }] }],
+  ["unsectioned unrelated text", { items: [{ kind: "other", text: "Next, inspect the source." }] }],
+  ["unrelated kind with explicit mapping", { items: [{ kind: "explanation", text: PARTIAL, question_ref: "q1", answer_status: "pending" }] }],
+  ["mapping to a different existing user question", { secondQuestion: true,
+    userText: QUESTION + " Does clustering change the uncertainty calculation?",
+    items: [{ kind: "other", text: "Clustering affects uncertainty.", question_ref: "q2", answer_status: "pending" }] }],
+  ["mixed answer and unsectioned duplicate mappings", { items: [
+    { kind: "answer", text: PARTIAL, question_ref: "q1", answer_status: "pending" },
+    { kind: "other", text: "Consumption is unknown.", question_ref: "q1", answer_status: "pending" }] }],
+  ["valid and malformed unsectioned duplicate mappings", { items: [
+    { kind: "other", text: PARTIAL, question_ref: "q1", answer_status: "pending" },
+    { kind: "other", text: "Consumption is unknown.", question_ref: "q1", answer_status: "invalid" }] }],
+  ["unsectioned answered mapping against an open question", { kind: "other", actual: "answered" }],
+  ["unsectioned pending mapping against an answered question", { kind: "other", canonical: "answered", actual: "pending" }]
 ]) test(name + " still needs reconciliation", t => {
   assert.equal(communication(project(t, options)).status, "needs_reconciliation");
 });
 
-for (const delayed of [false, true]) test("sourced question correction leaves " +
-  (delayed ? "a delayed" : "an existing") + " old answer unconfirmed", t => {
+for (const answerStatus of ["invalid", null, ""]) test("unsectioned explicit " + JSON.stringify(answerStatus) + " disposition cannot borrow a valid status alias", t => {
+  const f = project(t, { items: [{ kind: "other", text: PARTIAL, question_ref: "q1",
+    answer_status: answerStatus, status: "pending" }] });
+  assert.equal(communication(f).status, "needs_reconciliation");
+  const handling = f.save("knowledge", { user_message: f.before,
+    next_action: { kind: "lead_only", reason: "Retain the unresolved disposition." } });
+  f.prepare(handling);
+  assert.equal(communication(f).status, "unconfirmed");
+  assert.equal(communication(f).previous_actual.status, "needs_reconciliation");
+  assert.equal(communication(f).previous_actual.recorded_answer_status, answerStatus ?? "unspecified");
+});
+
+for (const kind of ["answer", "other"]) test("a question-linked unclassified paragraph does not duplicate a mapped " + kind, t => {
+  const f = project(t, { items: [
+    { kind, text: PARTIAL, question_ref: "q1", answer_status: "pending" },
+    { kind: "other", text: "The source boundary still applies.", question_ref: "q1" }
+  ] });
+  assert.equal(communication(f).status, "pending");
+});
+
+for (const kind of ["answer", "other"]) for (const delayed of [false, true]) test("sourced question correction leaves " +
+  (delayed ? "a delayed" : "an existing") + " old " + kind + " answer unconfirmed", t => {
   const correctedQuestion = "Did household consumption improve separately from village measures?";
-  const f = project(t, { userText: correctedQuestion, deferActual: delayed,
+  const f = project(t, { kind, userText: correctedQuestion, deferActual: delayed,
     nextText: "My original question was about consumption separately. Please correct the combined question record." });
   const handling = f.save("knowledge", { user_message: f.before,
     next_action: { kind: "lead_only", reason: "Correct the question against its retained source." } });
@@ -101,7 +160,7 @@ for (const delayed of [false, true]) test("sourced question correction leaves " 
     reason: "The combined question record did not preserve the original consumption request.",
     updates: [{ entity: "q1", kind: "question", origin: "user", category: "study_goal", statement: correctedQuestion,
       status: "open", reason: "Consumption measurements are unavailable.", basis_refs: [f.user, f.before] }] });
-  if (delayed) f.record(f.prepared, f.before, [{ kind: "answer", text: PARTIAL,
+  if (delayed) f.record(f.prepared, f.before, [{ kind, text: PARTIAL,
     question_ref: "q1", answer_status: "pending" }]);
   const item = question(brief(f));
   assert.equal(item.ref, "q1@" + correction);
@@ -132,8 +191,8 @@ for (const [status, answerStatus, text] of [
   assert.equal(store.read(f.root).entries.find(entry => entry.id === f.actual).data.items[0].answer_status, "pending");
 });
 
-test("new unrecorded draft retains earlier actual pending answer separately", t => {
-  const f = project(t);
+for (const kind of ["answer", "other"]) test("new unrecorded draft retains earlier actual pending " + kind + " separately", t => {
+  const f = project(t, { kind });
   const handling = f.save("knowledge", { user_message: f.before,
     next_action: { kind: "lead_only", reason: "Explain the unresolved source boundary." } });
   f.prepare(handling);
@@ -141,6 +200,62 @@ test("new unrecorded draft retains earlier actual pending answer separately", t 
   assert.equal(current.status, "unconfirmed");
   assert.equal(current.previous_actual.status, "pending");
   assert.equal(current.previous_actual.recorded_answer_status, "pending");
+});
+
+for (const canonical of ["open", "retired"]) test("a later actual unsectioned " + disposition[canonical] + " mapping supersedes an older completed answer", t => {
+  const f = project(t, { canonical: "answered", kind: "other", nextText: canonical === "open"
+    ? "The source did not establish household consumption. Keep that question open."
+    : "Please withdraw this question." });
+  assert.equal(communication(f).status, "answered");
+  f.save("knowledge", { user_message: f.before, updates: [{ entity: "q1", kind: "question", origin: "user",
+    category: "study_goal", statement: QUESTION, status: canonical, basis_refs: [f.user, f.before],
+    reason: canonical === "open" ? "The consumption answer remains unknown." : "The user withdrew the question." }],
+    next_action: { kind: "lead_only", reason: "Acknowledge the changed disposition." } });
+  const before = f.save("user_message", { text: "Continue.", source: "synthetic:user-3", complete: true });
+  const text = canonical === "open" ? PARTIAL : "Your consumption question is withdrawn.";
+  const actual = f.record(undefined, before, [{ kind: "other", text, question_ref: "q1", answer_status: disposition[canonical] }], "synthetic:assistant-2");
+  const current = communication(f);
+  assert.equal(current.status, disposition[canonical]);
+  assert.equal(current.reply_ref, actual);
+  assert.equal(current.previous_actual, undefined);
+  assert.equal(question(brief(f)).status, canonical);
+});
+
+for (const condition of ["unrecorded", "conflicting"]) test(condition + " actual delivery cannot confirm an unsectioned answer", t => {
+  const f = project(t, { kind: "other", canonical: "answered", deferActual: condition === "unrecorded" });
+  if (condition === "conflicting") f.record(f.prepared, f.before,
+    [{ kind: "other", text: "A conflicting interpretation.", question_ref: "q1", answer_status: "answered" }], "synthetic:assistant-conflict");
+  assert.equal(communication(f).status, "unconfirmed");
+  assert.equal(question(brief(f)).status, "answered");
+});
+
+for (const change of ["unchanged", "answer", "source", "correction", "continuation"]) test("later " + change + " draft respects the previous unsectioned answer's signature", t => {
+  const items = change === "continuation" ? [
+    { kind: "other", text: "Village measurements showed no detectable change.", question_ref: "q1", answer_status: "answered" },
+    { kind: "other", text: "Household consumption remains unknown, and a moderate improvement remains possible." }
+  ] : undefined;
+  const f = project(t, { kind: "other", canonical: "answered", answerSource: true, ...(items ? { items } : {}) });
+  const before = journal(f);
+  assert.equal(communication(f).status, "answered");
+  const handling = f.save("knowledge", { user_message: f.before,
+    next_action: { kind: "lead_only", reason: "Retain the earlier answer while preparing the next reply." } });
+  if (change === "source") f.save("knowledge", { updates: [{ entity: "f1", kind: "evidence", evidence_kind: "user_statement",
+    source_ref: f.before, summary: "A revised source qualification." }] });
+  if (change === "correction") f.save("correction", { reason: "Flag the actual interpretation for reconciliation.", corrects_refs: [f.actual] });
+  f.prepare(handling, "answered", change === "answer" ? "A materially changed answer." : PARTIAL);
+  const latest = f.prepare(handling, "answered", change === "answer" ? "A materially changed answer." : PARTIAL);
+  const current = communication(f);
+  assert.equal(current.status, change === "unchanged" ? "answered" : "unconfirmed");
+  if (change === "unchanged") {
+    assert.equal(current.latest_prepared_reply, latest);
+    assert.equal(current.latest_reply_status, "unconfirmed");
+    assert.deepEqual(current.actual_refs, [f.actual]);
+  } else {
+    assert.equal(current.previous_actual.status, "answered");
+    assert.equal(current.previous_actual.recorded_answer_status, "answered");
+  }
+  assert.deepEqual(journal(f).subarray(0, before.length), before);
+  if (items) assert.deepEqual(store.read(f.root).entries.find(entry => entry.id === f.actual).data.items, items);
 });
 
 test("an older question can be answered under current handling without repeating a delivered answer", t => {
@@ -154,7 +269,8 @@ test("an older question can be answered under current handling without repeating
   const answer = { updates: [{ entity: "q2", kind: "question", origin: "user", category: "analysis_modeling",
     statement: "Does clustering change the uncertainty calculation?", status: "answered",
     reason: "The conceptual answer is provided.", basis_refs: [f.user] }],
-    response: { user_questions: [{ question_ref: "q2", status: "answered",
+    response: { status: "The question about clustering and uncertainty is still open from your earlier message.",
+      user_questions: [{ question_ref: "q2", status: "answered",
       answer: "Dependence within clusters affects uncertainty calculations.", basis_refs: [f.user] }] } };
   f.save("reply_prepared", { responds_to: current, ...answer });
   assert.equal(communication(f).status, "answered");

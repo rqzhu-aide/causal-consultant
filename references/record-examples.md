@@ -47,7 +47,7 @@ separate interpretation is needed merely to restate this straightforward request
     {
       "as": "readiness",
       "kind": "question",
-      "statement": "When was readiness recorded, and how was it defined?",
+      "statement": "What does the readiness record tell you about how and when the sites were assessed?",
       "origin": "consultant",
       "category": "measurement_quality",
       "status": "open",
@@ -75,8 +75,8 @@ separate interpretation is needed merely to restate this straightforward request
 }
 ```
 
-Lead prepares e3. The response has no redundant work summary and no invented
-work offer. The renderer supplies A1/Q1 and the populated public headings.
+Lead prepares e3. The opening identifies the study question. The renderer
+supplies the headings and A1/Q1. There is no work offer.
 
 ```json
 {
@@ -84,13 +84,14 @@ work offer. The renderer supplies A1/Q1 and the populated public headings.
   "op": "reply_prepared",
   "responds_to": "e2",
   "response": {
+    "status": "You want to know whether the rollout improved scores across all sites. We still need to establish what readiness measured and when.",
     "explanations": [{
       "text": "Readiness measured before rollout could help explain how sites were selected. Its definition determines what it can tell us about differences between sites.",
       "basis_refs": ["q1"]
     }],
     "questions": [{
       "question_ref": "q1",
-      "text": "When was readiness recorded, and how was it defined?"
+      "text": "What does the readiness record tell you about how and when the sites were assessed?"
     }],
     "next_steps": []
   }
@@ -116,10 +117,10 @@ The next user message becomes e4 before any previous-reply recording:
 ```
 
 Helper reads the actual preceding reply and saves its faithful items as e5.
-Recording order differs from conversation order: `before_user: "e4"` preserves
-which reply the user answered. Do not reconstruct it from e3 if the actual reply
-is unavailable or different. If it included "limited power" or an option title,
-those words belong in the item's text even if a shorter paraphrase seems adequate.
+The `before_user: "e4"` anchor preserves which reply the user answered when
+recording order differs from conversation order. Take the wording from the actual
+conversation or a genuine host export. Use e3 to locate references. If the actual
+reply included "limited power" or an option title, retain those words in the item.
 
 ```json
 {
@@ -130,6 +131,10 @@ those words belong in the item's text even if a shorter paraphrase seems adequat
   "source": {"kind": "assistant_recorded", "locator": "conversation:assistant-1"},
   "items": [
     {
+      "kind": "summary",
+      "text": "You want to know whether the rollout improved scores across all sites. We still need to establish what readiness measured and when."
+    },
+    {
       "kind": "explanation",
       "label": "A1",
       "text": "Readiness measured before rollout could help explain how sites were selected. Its definition determines what it can tell us about differences between sites."
@@ -137,7 +142,7 @@ those words belong in the item's text even if a shorter paraphrase seems adequat
     {
       "kind": "question",
       "label": "Q1",
-      "text": "When was readiness recorded, and how was it defined?",
+      "text": "What does the readiness record tell you about how and when the sites were assessed?",
       "question_ref": "q1"
     }
   ]
@@ -156,7 +161,7 @@ repeat the timing question or treat lack of knowledge as an answer to definition
   "updates": [{
     "entity": "q1",
     "kind": "question",
-    "statement": "When was readiness recorded, and how was it defined?",
+    "statement": "What does the readiness record tell you about how and when the sites were assessed?",
     "origin": "consultant",
     "category": "measurement_quality",
     "status": "open",
@@ -181,12 +186,107 @@ does not create a new q1 version. User-origin questions retain their separate
 status/reason/answer-evidence contract; this `resolution` shape is not used for
 them.
 
-If the coding guide later arrives, update any current "guide not yet provided"
-fact with its source. Adopt what the guide establishes and the justified q1
-remainder together; do not infer timing or definition merely from its arrival.
-The user's earlier lack of knowledge stays in the original message history.
-Scientific consequences needing assessment return through the specialist and
-Lead, rather than becoming automatic changes to every assumption or route.
+Suppose the researcher next supplies the archive guide. Retain the actual incoming
+message as e7 before adopting its contents:
+
+```json
+{
+  "at": "case-example:e6",
+  "op": "user_message",
+  "text": "Here is the archive coding guide.",
+  "source": "conversation:user-3",
+  "complete": true
+}
+```
+
+The supplied `archive/readiness-guide.txt` decodes readiness but does not explain
+the assessment criteria. At e8, save its sourced file evidence f1 and replace q1
+with its complete definition. Keep the supported 2021 timing and original question;
+coding alone does not settle what readiness measures.
+
+```json
+{
+  "at": "case-example:e7",
+  "op": "knowledge",
+  "user_message": "e7",
+  "updates": [{
+    "as": "guide",
+    "kind": "evidence",
+    "evidence_kind": "file",
+    "source_ref": "archive/readiness-guide.txt",
+    "source_excerpt": "Readiness: 0 = not ready; 1 = ready. Assessment criteria are not documented.",
+    "summary": "The guide decodes readiness as 0 = not ready and 1 = ready, without its assessment criteria.",
+    "limitations": ["Coding does not establish the substantive meaning of readiness."]
+  }, {
+    "entity": "q1",
+    "kind": "question",
+    "statement": "What does the readiness record tell you about how and when the sites were assessed?",
+    "origin": "consultant",
+    "category": "measurement_quality",
+    "status": "open",
+    "reason": "The user reports 2021 timing before rollout. The supplied guide establishes coding but leaves the assessment criteria unknown.",
+    "basis_refs": ["e1", "e4", "e7", "@guide"],
+    "resolution": {
+      "answer_refs": ["e4", "@guide"],
+      "remaining": ["Which assessment criteria defined readiness."]
+    }
+  }],
+  "next_action": {
+    "kind": "lead_only",
+    "question_refs": ["q1"],
+    "reason": "Explain the supported coding and ask for an attainable source of the assessment criteria."
+  }
+}
+```
+
+Current q1 is now `q1@e8` and remains open for section 4's later inquiry. The
+earlier lack of knowledge remains in the original messages. There is no saved
+"guide not yet provided" fact to replace in this history.
+
+### Separate complete-answer alternative
+
+In a separate copy of the history ending at e6, retain the same supply message as
+e7. Suppose instead that the supplied guide documents timing, coding and criteria.
+The following alternative e8 settles q1; it is not a later step in the connected
+partial-answer history above.
+
+```json
+{
+  "at": "case-example:e7",
+  "op": "knowledge",
+  "user_message": "e7",
+  "updates": [{
+    "as": "guide",
+    "kind": "evidence",
+    "evidence_kind": "file",
+    "source_ref": "archive/readiness-guide.txt",
+    "source_excerpt": "Recorded in 2021 before rollout. Readiness: 0 = not ready; 1 = ready. Ready means all staffing and equipment checks passed.",
+    "summary": "The guide documents 2021 pre-rollout timing, binary coding and a readiness rule requiring all staffing and equipment checks to pass.",
+    "limitations": ["An operational definition does not establish construct validity or suitability for adjustment."]
+  }, {
+    "entity": "q1",
+    "kind": "question",
+    "statement": "What does the readiness record tell you about how and when the sites were assessed?",
+    "origin": "consultant",
+    "category": "measurement_quality",
+    "status": "answered",
+    "reason": "The guide establishes the reported timing, coding and operational definition; scientific suitability remains a separate question.",
+    "basis_refs": ["e1", "e4", "e7", "@guide"],
+    "resolution": {"answer_refs": ["e4", "@guide"], "remaining": []}
+  }],
+  "next_action": {
+    "kind": "lead_only",
+    "reason": "Explain the documented definition without treating it as proof of suitability."
+  }
+}
+```
+
+If this source also corrects an existing assumption or evidence record, adopt that
+record's complete justified definition in the same save. No such second record
+exists here. A correction to a frozen governing record follows existing
+[scope reconciliation](authorizations.md#present-a-concrete-scope). Scientific
+consequences needing assessment return through the specialist and Lead, rather
+than becoming automatic changes to every assumption or route.
 
 ## 3. Accepted scope, but explanation first
 
@@ -282,6 +382,7 @@ existing `reply_prepared` request:
   "selection": {"knowledge_refs": ["f7", "f8"], "work_refs": ["e42"]},
   "next_action": {"kind": "wait", "reason": "Completed work is returned to the user."},
   "response": {
+    "status": "I reviewed the adopter comparison and checked whether the available evidence supports extending it to other sites.",
     "findings": {
       "summary": "Adopter estimate: +4 score points (95% interval 3 to 5).",
       "diagnostics": ["Pretrend check found no clear difference."],
@@ -301,7 +402,7 @@ The complete findings item, including Checks and Limits, stays below 50 words.
 
 ## 5. Recording repair versus correcting what the user saw
 
-For that closeout, suppose the actual response nevertheless changed the title
+For that closeout, suppose the actual response omitted the opening, changed the title
 and added a diagnostic qualification. It also partially answers existing user
 question q3, "Does this establish benefit for all sites?" q3 remains open because
 benefit beyond adopters is unresolved:
@@ -346,8 +447,11 @@ as e45, not the shorter draft. `work_refs` supplies interpretation separately:
 
 The q3 link identifies the question addressed; pending retains its unresolved part.
 
-Any substantive unsectioned text would also be retained as `other`. Recording
-neither repairs a scientific error nor permits adding unseen draft terms.
+Retain substantive unsectioned prose as `other` and each distinct offered choice
+as its own `option`, in the order and words actually delivered. For an unlabeled
+option, leave the label unset and refer to the item by its zero-based `items/<index>`
+in the full recorded array. Map it to a protected scope only if the actual choice
+and any explicitly referenced answer convey all material terms.
 
 For the earlier report offer, if e23 accurately records it and a later genuine
 capture confirms it, keep both observations with explicit same-reply links.

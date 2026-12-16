@@ -177,7 +177,7 @@ test("old review-backed partial answers stay visible while their question remain
     assert.match(current.markdown, /Center B was not inspected; pooling is not documented/);
     assert.ok(!current.coverage.case.warnings.some(item => item.code === "answer_review_not_displayed"));
     assert.match(current.markdown, /specialist reviews \(review-seats\)/);
-    assert.match(current.markdown, /For any card ID, use history record_id=<ID>/);
+    assert.match(current.markdown, /For a known card ID, use context --input containing \{"mode":"record","records":\[\{"record_ref":"<ID>"\}\]\}/);
     assert.ok(current.coverage.case.work.included_refs.includes(review.review_id));
     const saved = store.history(root, { record_id: review.review_id }).events.find(event => event.payload.review?.review_id === review.review_id).payload.review;
     assert.deepEqual(saved.findings, review.findings);

@@ -1,7 +1,9 @@
 # Evidence-Bound Reporting
 
 Use `report_writer` / `reporting` for a durable planning or results report,
-revision or derivative communication. The task is synthesis, not new estimation.
+revision or derivative communication. The task is synthesis of the assessed evidence
+and recommendations, not new estimation or a silent change of design or analysis
+recommendation; return a proposed scientific change to Lead.
 Use [authorizations.md](authorizations.md): a current findings-bound report offer
 and later user selection must precede writing. Check its bound evidence versions;
 return missing or stale permission to Lead. This includes planning, design,
@@ -56,12 +58,21 @@ Association-only evidence stays "association", "difference" or "pattern";
 discovery and unvalidated subgroup screens stay exploratory. Words such as
 "suggests" do not rescue an unsupported causal claim. For each claim, the
 narrowest applicable boundary in project evidence, source run and report purpose
-governs. Audience, format and brevity never widen it.
-Carry the source result's comparison and these conditions through headlines,
-main answers, tables, captions,
-executive recaps and derivative communications wherever omission would strengthen
-the claim; a later caveat does not qualify an unconditional headline.
-A mathematically correct number can still have an unsupported explanation.
+governs across audiences and formats, including brief summaries. If an effect
+or bound requires the outcome to have a common meaning under both exposures and
+that meaning is uncertain, report what the observed group supports. State the
+common-outcome premise beside any numerical causal range, or omit that range.
+Label rates by numerator and denominator, including headlines and captions.
+Distinguish documented events in the full group, the rate among known outcomes
+and the range possible for everyone. State extrapolation assumptions with the
+full-group estimate. Keep unresolved definitions beside the claims they qualify.
+If the calculation used the wrong sample, withhold the claim for
+the proposed comparison and return the needed reanalysis to Lead.
+For differences in changes, name whose changes differed. For power, identify
+the analysis and response process actually evaluated. If the primary analysis
+differs, its power remains unverified even under the simulated response process.
+When local applicability is unresolved, say what the evidence supports
+investigating before advising implementation.
 Check the source's scientific qualification rather than trusting saved prose
 merely because the state or run verifies structurally.
 Review the selected diagnostic findings as well as their existence. If a
@@ -69,16 +80,20 @@ consequential promised check lacks evidence, return the need to the lead or
 state a supported limitation; do not present an unchecked result as validated.
 Keep planning detectability separate from realized uncertainty. A confidence
 interval alone does not establish an MDE, and a planning MDE is not an exclusion
-bound. Support any excluded-magnitude claim using the reported interval for
-the same target, scale and stated coverage.
+bound. Explain what a range leaves open for the decision. A range spanning
+harm and benefit can still exclude large effects. Tie any exclusion to the
+endpoints for that target and scale, with the assumptions for a bound or the
+stated coverage for a confidence interval.
 Keep the intervention, measured exposure, adoption scenario and justified
 population weights explicit. A weak proxy contrast does not establish absence
 of exposure; a population-standardized effect under universal adoption is not
-the benefit realized under the observed rollout. An effect of an
-offer does not identify an effect among attendees or recipients, or establish
-that their effect is larger, without the additional evidence and conditions for
-that target. Unknown treatment continuation does not establish dilution or larger
-effects among continuers. Keep each claim tied to its own source result,
+the benefit realized under the observed rollout. Preserve the population and
+the offer comparison the study evaluated. If uptake or subsequent treatment
+changes the comparator, describe the comparison the calculation uses. Explain
+bias or its direction for the original target when the evidence and assumptions
+support that inference. Identifying a receipt effect, claiming that low uptake
+diluted an offer effect or that effects are larger among continuers requires
+evidence and assumptions for that claim. Keep each claim tied to its own source result,
 population and scenario; preserve measurement level and sample unit when
 translating fields or counts into prose. An adopter effect alone does not
 establish the all-site effect. Positive group averages do not establish benefit
@@ -91,9 +106,15 @@ assumptions about bias, response, implementation or precision. Preserve which
 inputs are observed, estimated or illustrative. A selected scenario is not a
 worst case or empirical bound unless the allowed departures are justified and
 the result bounds them; a scenario range is not automatically a confidence
-interval or the actual range of bias. Frame feasibility against the requested
-criterion across the relevant scenarios; a favorable hypothetical improvement
-does not establish that the design meets it. Failure to detect an assumption
+interval or the actual range of bias. From the search actually performed, report
+the largest value among the evaluated scenarios as such. Claim a bound across a
+continuous range only when the source establishes that bound. Frame feasibility against the requested
+criterion using available scenarios that change the decision. Say what the
+criterion depends on when only a favorable scenario meets it. If precision
+uses historical summaries, state the denominators and measurement comparability
+it assumes. A shared score range alone does not establish comparability.
+If a precision claim depends on prediction, distinguish a predictor's own variation from
+evidence that it predicts the analysis outcome. Failure to detect an assumption
 violation does not establish that the assumption holds. Distinguish evidence of
 a positive effect from evidence exceeding a worthwhile threshold. Non-detection
 does not establish practical equivalence. A policy may use point estimates,
@@ -109,28 +130,49 @@ Frequent reselection of the same rule in resamples describes stability under
 that procedure; it does not establish negligible selection bias, explain a
 development/evaluation gap, or show that the rule is necessary or optimal beyond
 the evaluated alternatives.
-While provenance remains synthetic, conclusions apply to that study; uncertainty
-about the word "synthetic" does not support real-world deployment. A used holdout
-limits future independent validation and does not itself justify deploying or
-retaining a rule. Keep the original question's unresolved status distinct from
-completion of a narrower deliverable;
-respect explicit user closure without initiating another investigation.
+If the evidence is synthetic, state what the simulation supports. When the
+provenance of the data, meaning of the outcome or applicability to the intended
+population leaves real-world use uncertain, put that condition in the first
+recommendation a reader could act on. Lead with the evaluated finding and keep
+the dependent action conditional. Distinguish the evaluated rule from operating
+choices made later that the evaluation did not cover. A used holdout limits
+future independent validation. Keep the original question's unresolved status
+distinct from completion of a narrower deliverable. Respect explicit user closure
+without initiating another investigation.
 
-Explain a decision-bearing finding in units supported by its construction, with
-the estimate, uncertainty, population, horizon and governing conditions integrated
-into language this reader understands. Verify a composite's final scaling and
-reference group before calling it standard deviations; a mean of z-scored
-components is not automatically composite SDs. Label the measurement level supplied
-by the source, not merely the row level of the working table. A separate technical
-and plain-language repetition is not required. Explain a consequential limitation
-through its practical effect without inventing a numerical effect or certainty.
+Open with the finding or decision the reader requested at the level the evidence
+supports. Say what was estimated, for whom, over what period and with what
+uncertainty. If the headline translates the estimate, give the original units or
+denominator and label any illustration at a reference value. Put a condition
+that changes the recommended action beside the recommendation. When the
+finding depends on a comparison, show briefly how the relevant groups, timing,
+denominator or weights produce it. An equation or small display may suffice.
+For an allocation decision, a funded and a narrowly excluded option can explain
+the boundary when saved, in-scope evidence supports that comparison; a sentence
+may suffice.
+Distinguish a causal assumption from observations bearing on its plausibility.
+If the source gives only the components, show them with their own uncertainty
+where available. Return a needed contrast, weighted total, combined interval or
+new diagnostic to Lead. In a planning report, identify the proposed comparison and what the
+researcher would need to observe.
 
-Every figure or table should answer a report question and explain its limitation.
-Avoid decorative plots, invented results, unexplained tables and hidden omissions.
-Separate observed findings, assumptions, methods and interpretation. Internal
-IDs belong in reproducibility detail, not routine reader-facing prose. Preserve
-the requested audience, priority and number of recommendations unless the user
-changes them.
+Verify a composite's final scaling and reference group before calling it standard
+deviations; a mean of z-scored components is not automatically composite SDs.
+Attribute timing, measurement level and code meanings only to sources that
+establish them. Use a verified code if its label is uncertain. Name the
+mapping the reader must confirm to act. Explain the practical effect of
+a limitation without inventing a magnitude or certainty.
+
+Give each display one scientific question. Use a table for exact comparisons or
+a figure when a pattern or design relationship is easier to see. Show both sides
+of a comparison when the selected evidence supplies them. Label observations,
+estimates, assumptions and illustrative scenarios clearly. Use the surrounding
+prose to explain what the display means and what limits that interpretation.
+Consolidate repeated details for the same reader. Give separately requested
+audiences enough context to read their sections independently. In a long HTML
+report, link to a referenced section or display when it would be hard to find.
+Keep operational IDs in reproducibility details. Preserve the requested audience,
+priority and number of recommendations unless the user changes them.
 
 ## Create and Verify
 
@@ -154,40 +196,61 @@ selected report sources. Check material corrections before reusing an older
 result; valid source hashes establish byte identity, not continued applicability.
 
 For reproduction instructions, use a fresh contained copy of the saved code and
-required input snapshots. Do not direct readers to run output-writing scripts
-inside a completed run folder.
+required input snapshots. When validating an executed reproduction claim, use the
+setup and command sequence the report gives the reader. The script or the stated
+setup creates its output directories; a manual repair needed for a successful rerun
+belongs in that delivered sequence. Compare the promised outputs and report the
+actual coverage. Do not direct readers to write inside a completed run or install
+private runtimes/environments.
 
 Honor a requested format when available tools can produce and validate it.
 Otherwise disclose the format limitation; do not silently promise a different
 file type. If unspecified, standalone HTML is a practical local default. No
 publishing, email delivery or upload is implied by a request for a local report.
 
-Read back the output, compare quantitative claims with exact source values and
-check that qualifications, omissions and sources survived drafting. For a visual
-format, inspect rendering and fix clipping, unreadable tables and broken assets.
+Read back claims and labels against source quantities, qualifications,
+omissions and attributions. Correct transcription or rounding errors in the
+retained report source, rebuild and recheck. If the adopted scientific result
+is wrong or disputed, return the discrepancy and source to Lead before
+dependent work or delivery. For a visual format, inspect rendering and fix
+clipping, unreadable tables and broken assets.
 If the rendering tool is unavailable, record that limitation rather than claiming
 visual validation. Finalize with the primary report, companions and assets under
 the [deliverable contract](runs.md#finalize-and-report-honestly), environment, validation evidence
 and any deviations. Do not label failed rendering or partial files a completed
 validated report.
 
-Use [numerical presentation](presentation.md) for JSON-backed findings, following
-its source-to-block generation and verification contract. Choose displays that
-answer the report question without redundant tables or repeated headline blocks.
-Other formats need an equivalent source-to-label check with its coverage recorded.
+Use [numerical presentation](presentation.md) to generate and verify JSON-backed,
+one-quantity-per-row estimate or count tables in HTML and Markdown. Choose its
+default or opt-in layout to suit the evidence. A figure or table needing a
+genuinely different structure, such as a group-by-period matrix or a paired
+estimate-and-standard-error table when the evidence supplies SEs rather than intervals,
+can use retained report code and manifested result quantities or prepared plot data
+within the approved report. If the default layout would mark supplied uncertainty
+as missing, show it alongside its estimate using this exception.
+During the existing readback, establish the mapping to the
+actual cells or plotted marks, including values, labels, grouping, axes and
+intervals as applicable; record that coverage with the existing validation
+evidence. Label SEs explicitly and do not manufacture confidence intervals.
+Qualitative design tables can use ordinary report formatting. The
+built-in verifier covers only its complete marked blocks. Keep HTML link targets
+on headings or wrappers outside those markers. Other deliverable formats, such
+as PDF, need an equivalent source-to-label check with its coverage recorded.
 
-Review free prose separately: does the stated comparison match the calculation,
-are outcome benefits separated from costs/net utility, and do causal or mechanism
-explanations retain their evidence and conditions? If a prior public number was
-wrong, correct it explicitly in the lead handoff instead of silently replacing it
-in the report. When correcting an unsupported interpretation, update the retained
-report source, rebuild the deliverable and read the corrected passage and nearby
-summary in the final artifact. Confirm that the unsupported implication is gone
-and the replacement matches the evidence. Base the handoff's claim of correction
-on that readback, not on the intended edit or a successful build. Describe
-verification by what was checked: generated blocks,
-numerical computations, rendered layout or scientific interpretation. Do not
-substitute any one of these for the others or claim checks that were not performed.
+Review free prose separately. The headline, its explanation and each standalone
+recommendation must preserve the same comparison, population, units and
+uncertainty for a given result. Distinguish what the study assigned or observed
+from the effect estimated for a proposed change. Name any assumption that
+could change the advice in practice. Keep decisive conditions beside each
+quotable claim, including captions and recaps. Ground actions, causal claims
+and mechanisms in the evidence. Distinguish outcome gains, costs and net
+utility. Return to Lead if the decision needs a different analysis.
+
+Correct prior public errors explicitly in the Lead handoff. For an unsupported
+interpretation, revise the retained source and rebuild. Before claiming a
+correction, read the final passage and nearby summary to confirm both now
+match the evidence. Distinguish verification of generated blocks, calculations,
+layout and interpretation. Claim only the checks actually performed.
 
 Return one review to the [named commit owner](memory.md#ownership-and-save-points),
 normally Lead, describing the output, source basis, whether any new

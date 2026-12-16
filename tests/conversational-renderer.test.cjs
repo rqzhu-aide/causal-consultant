@@ -55,19 +55,19 @@ test("a direct answer closes and survives recovery without an echoed question or
   unchanged(root, () => f.exchange(root, first.it, "missing-answer", { questions: [], next_steps: [], status: "The question was received." }), "UNANSWERED_USER_QUESTION");
   unchanged(root, () => f.exchange(root, first.it, "bad-echo", { ...response, user_questions: [{ ...first.answer, echo_question: "true" }] }));
   const receipt = f.exchange(root, first.it, "meaning", response);
-  assert.equal(receipt.renderer, "lead-markdown-v10");
-  assert.equal(receipt.rendered_response, "[To answer your question]\n\n[1] " + answer);
+  assert.equal(receipt.renderer, RENDERER);
+  assert.equal(receipt.rendered_response, "[To answer your question]\n\n[A1] " + answer);
   f.deliver(root, receipt.exchange_id, "meaning");
   store.recover(root);
   const saved = store.readJournal(root);
   const outgoing = saved.events.find(event => event.payload.exchange?.exchange_id === receipt.exchange_id).payload.exchange;
   assert.equal(outgoing.response.user_questions[0].text, words, "The hidden question remains available to future readers.");
-  assert.equal(renderExchange(outgoing), "[To answer your question]\n\n[1] " + answer);
+  assert.equal(renderExchange(outgoing), "[To answer your question]\n\n[A1] " + answer);
   assert.equal(saved.state.questions.find(item => item.question_id === first.answer.question_ref).status, "answered");
   assert.equal(saved.state.runs.length, 0);
   const next = questionTurn(root, "echo", "Which contrast are you discussing?", "The original offer contrast, under the study's assignment assumptions.");
   const echoed = f.exchange(root, next.it, "echo", { user_questions: [{ ...next.answer, echo_question: true }], questions: [], next_steps: [] });
-  assert.equal(echoed.rendered_response, "[To answer your question]\n\n[1] " + next.answer.text + "\n\n" + next.answer.answer);
+  assert.equal(echoed.rendered_response, "[To answer your question]\n\n[A1] " + next.answer.text + "\n\n" + next.answer.answer);
 });
 
 test("empty replies cannot close a turn, while a short acknowledgement needs no extra sections", t => {
@@ -116,7 +116,7 @@ test("a partial allocation account stays conditional and requests only the usefu
   f.record(root, "memory_updated", { changes: { questions: [question] } }, "event-partial");
   const receipt = f.exchange(root, it, "allocation", { user_questions: [retained], questions: [{ question_ref: question.question_id,
     text: "Can you share the allocation record, if available?", why: "It would let us check whether the coin toss determined every offer." }], next_steps: [] });
-  assert.equal(receipt.rendered_response, "[To answer your question]\n\n[1] " + answer + "\n\n[Questions for you]\n\n[1] Can you share the allocation record, if available?\n\nIt would let us check whether the coin toss determined every offer.");
+  assert.equal(receipt.rendered_response, "[To answer your question]\n\n[A1] " + answer + "\n\n[Questions for you]\n\n[Q1] Can you share the allocation record, if available?\n\nIt would let us check whether the coin toss determined every offer.");
   assert.doesNotMatch(receipt.rendered_response, /Helpful information:|Why this matters:|How were offers assigned/);
   f.deliver(root, receipt.exchange_id, "allocation");
   store.recover(root);
@@ -125,7 +125,7 @@ test("a partial allocation account stays conditional and requests only the usefu
   assert.equal(f.state(root).runs.length, 0);
   const follow = f.interpret(root, "record-later", direct, {}, "I will look for that record later.");
   const brief = f.exchange(root, follow, "record-later", { questions: [{ question_ref: question.question_id, text: "Please share the allocation entry when available." }], next_steps: [] });
-  assert.equal(brief.rendered_response, "[Questions for you]\n\n[1] Please share the allocation entry when available.");
+  assert.equal(brief.rendered_response, "[Questions for you]\n\n[Q1] Please share the allocation entry when available.");
 });
 
 function analysisPlan() {
@@ -158,7 +158,7 @@ test("a synthetic proposal, explain-first pause, findings-only closeout and sepa
   const offer = f.prepareScope(root, analysisPlan(), { basis_refs: ["source-data"] });
   for (const term of Object.values(offer.scope.public_scope).flat()) assert.ok(offer.rendered_response.includes(term), "A protected public term disappeared: " + term);
   assert.doesNotMatch(offer.rendered_response, /consultant:|claim boundary:|\n\s+target:/);
-  assert.match(offer.rendered_response, /\n\n\[Next steps\]\n\n\[1\] /);
+  assert.match(offer.rendered_response, /\n\n\[Next steps\]\n\n\[N1\] /);
   assert.doesNotMatch(offer.rendered_response, /\n {3}\S/, "Flat option paragraphs must not acquire list indentation.");
   assert.match(offer.rendered_response, /\[Full saved scope\]\(<.*\/scope\.json>\)/);
   unchanged(root, () => runs.start(root, { ...f.ids(root, "event-unselected"), run_id: "run-unselected", plan: { ...offer.scope.execution_plan, scope_ref: offer.scope.scope_id } }), "MISSING_INTERPRETATION");
@@ -166,7 +166,7 @@ test("a synthetic proposal, explain-first pause, findings-only closeout and sepa
   unchanged(root, () => runs.start(root, { ...f.ids(root, "event-paused-start"), run_id: "run-paused", plan: accepted }), "ASSIGNMENT_MISMATCH");
   const explanation = "The population here is only the three supplied rows. The mean describes those rows; it does not establish a causal effect or support inference to a wider population. I will wait for your direction before running it.";
   const paused = f.exchange(root, f.state(root).interpretations.at(-1), "explain-first", { explanations: [{ text: explanation, basis_refs: [] }], questions: [], next_steps: [] });
-  assert.equal(paused.rendered_response, "[To answer your question]\n\n[1] " + explanation);
+  assert.equal(paused.rendered_response, "[To answer your question]\n\n[A1] " + explanation);
   f.deliver(root, paused.exchange_id, "explain-first");
   store.recover(root);
   const eligibility = store.status(root).views.work.actions.eligibility.find(item => item.scope_ref === offer.scope.scope_id);
@@ -183,7 +183,7 @@ test("a synthetic proposal, explain-first pause, findings-only closeout and sepa
   const findings = { work_refs: ["run-analysis"], summary: "The observed mean is 3. This is a sample description; no population interval or causal effect is established.",
     diagnostics: ["All three values are observed; row count and completeness were checked."], limitations: ["These rows provide no sampling or treatment-assignment argument."] };
   const discussion = f.exchange(root, resume, "results", { findings, questions: [], next_steps: [] }, ["run-analysis"]);
-  assert.ok(discussion.rendered_response.startsWith("[To answer your question]\n\n[1] " + findings.summary));
+  assert.ok(discussion.rendered_response.startsWith("[To answer your question]\n\n[A1] " + findings.summary));
   for (const detail of [...findings.diagnostics, ...findings.limitations]) assert.ok(discussion.rendered_response.includes(detail));
   assert.ok(store.status(root).views.work.actions.findings_awaiting_discussion.length);
   f.deliver(root, discussion.exchange_id, "results");

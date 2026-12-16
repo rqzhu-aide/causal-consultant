@@ -199,7 +199,7 @@ test("an older pending consultant question survives focus changes without expand
   for (let index = 0; index < 25; index++) turn(loaded, "other-" + index, { delivered: true });
   const current = selectContext(loaded, { limit: 1 }), compact = buildViews(loaded, current);
   assert.equal(compact.work.pending_consultant_questions.length, 1);
-  assert.deepEqual(compact.work.pending_consultant_questions[0].retrieval, { focus_refs: ["q-pooling"] });
+  assert.deepEqual(compact.work.pending_consultant_questions[0].retrieval, { mode: "record", records: [{ record_ref: "q-pooling" }] });
   assert.deepEqual(compact.work.pending_consultant_questions[0].remaining, ["Can unused seats move between centers?"]);
   assert.ok(!current.context.questions.some(question => question.question_id === "q-pooling"));
   const focused = selectContext(loaded, { focus_refs: ["q-pooling"], limit: 1 }), views = buildViews(loaded, focused);

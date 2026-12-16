@@ -7,6 +7,7 @@ const fs = require("node:fs"), path = require("node:path"), os = require("node:o
 const store = require("../scripts/lib/store.cjs"), author = require("../scripts/lib/authoring.cjs");
 const { renderExchange } = require("../scripts/lib/exchanges.cjs");
 const f = require("./fixtures/consultation-loop.cjs");
+const SECTIONED_RENDERER = "lead-markdown-v9";
 
 function project(t) {
   const base = fs.realpathSync.native(os.tmpdir()), root = fs.mkdtempSync(path.join(base, "cc-sectioned-loop-"));
@@ -28,10 +29,10 @@ function incoming(root, suffix, words, components, changes = {}) {
   return interpretation;
 }
 function close(root, interpretation, suffix, response) {
-  const receipt = submit(root, "exchange_prepared", { exchange: { exchange_id: "exchange-" + suffix,
+  const receipt = submit(root, "exchange_prepared", { exchange: { exchange_id: "exchange-" + suffix, renderer: SECTIONED_RENDERER,
     interpretation_ref: interpretation.interpretation_id, basis_refs: [], completed_work_refs: [],
     reconciliation: { changes: [], limitations: [], unresolved: [], next_direction: "Follow the user's direction while retaining unresolved questions." }, response } });
-  assert.equal(receipt.renderer, "lead-markdown-v10");
+  assert.equal(receipt.renderer, SECTIONED_RENDERER);
   assert.equal(fs.readFileSync(path.join(root, receipt.response_path), "utf8"), receipt.rendered_response);
   const delivery_ref = f.deliver(root, receipt.exchange_id, suffix);
   return { receipt, delivery_ref };
@@ -50,7 +51,7 @@ test("v9 section numbers preserve question answers, explicit choice, pause and c
     claim_boundary: "Offer effect in the randomized cohort only.", treatment: "Offer", comparator: "No offer",
     outcome: "Next-term score", timing: "Next term", estimand: "Intention-to-treat mean difference",
     design_id: "randomized_assignment", estimator: "Difference of means", exclusions: [],
-    diagnostics: ["Check assignment and missing outcomes by arm."] });
+    diagnostics: ["Check assignment and missing outcomes by arm."] }, { renderer: SECTIONED_RENDERER });
   const seats = { question_id: "question-seats", origin: "consultant", status: "open",
     statement: "How many seats are allocated per center, and can unused seats be pooled?" };
   const rule = { question_id: "question-rule", origin: "consultant", status: "open",

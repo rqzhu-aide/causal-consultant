@@ -12,21 +12,43 @@ that could change the target, design or advice. Explicit descriptive work can
 proceed within its own claim boundary while the causal question remains open,
 subject to [authorizations.md](authorizations.md) for protected computation.
 
+For empirical feasibility, construct the eligible base once using the applicable
+source restrictions. Derive counts, rates and spreads from that base, allowing
+for outcome-specific missingness. Pass the implemented restriction, eligible
+and measured counts, and the source of each decision-changing input to Lead
+in the existing assessment. A broader file's spread is a borrowed assumption
+even if the denominator is correct. Prefer the eligible estimate when it
+answers the planning question. Justify borrowing when it serves a different
+measurement or the eligible estimate is too unstable for planning. If eligibility
+remains unresolved, tell Lead which definition the source supports and label
+any assumption used. Correct a materially wrong figure even if the advice holds.
+Give Lead the revised number and what it changes.
+
 ## Design Elicitation
 
 Interpret available user accounts, protocols, allocation rules, eligibility
 records, rollout decisions and collection logs when they can resolve the main
 uncertainty. Establish who could receive treatment, who decided, on what
 information, at what time, and why some units received a different exposure.
-Separate assignment, actual receipt, exposure measurement and outcome observation.
+Distinguish assignment, receipt and outcome observation by unit and time. If
+the question concerns receipt but only assignment is recorded, identify what
+would establish receipt for a unit. If useful, explain what a comparison by
+assignment would estimate and under which assumptions.
+Identify which units and periods support the comparison given what is
+available and what each group actually receives. If comparison units start
+treatment, say how the analysis uses their later observations. If exposure
+can affect cohort entry, explain how selection changes the interpretation.
+For the chosen target, give a supported comparison or make the claim conditional
+on the missing evidence.
 Ask what changed in recruitment, recording, eligibility or follow-up around the
 intervention. Distinguish actual practice from the written protocol.
 
 Produce a coherent, source-labelled account of the assignment and collection
-process, including contradictions and gaps. Explain which designs that account
-supports or undermines. When one missing fact remains decisive, identify it
-precisely and say how the user or a document could resolve it. Ordinary asking
-for that fact is lead work, not a reason to invoke an empty specialist review.
+process, including contradictions and gaps.
+Explain which designs the account supports or undermines. When one missing fact
+remains decisive, identify it precisely and say how the user or a document could
+resolve it. Ordinary asking for that fact is lead work, not a reason to invoke an
+empty specialist review.
 
 When planning future collection, connect the proposed comparison to a usable
 provisional recommendation about what to collect, for whom and when, using
@@ -55,9 +77,10 @@ Distinguish the intended population from the units with observed outcomes.
 Missingness, censoring, exclusions, weighting, and changes to exposure or
 follow-up can change identification requirements and sometimes the target.
 An observed-case contrast is not automatically an effect for the original
-population or a common selected subgroup. If an event makes the outcome
-undefined rather than merely unobserved, such as death before a symptom score,
-distinguish a descriptive observed-case comparison from a causal effect for a
+population or a common selected subgroup. Check whether the same outcome is
+defined under both exposures before giving full-population causal bounds.
+If an event makes the outcome undefined rather than merely unobserved, such as
+death before a symptom score, distinguish a descriptive observed-case comparison from a causal effect for a
 shared subgroup or a new outcome that includes the event. State the target and
 assumptions of any causal alternative. Few or similar event rates describe how
 often truncation occurs; they do not establish that the same units would have

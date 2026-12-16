@@ -5,7 +5,6 @@ const { spawnSync } = require("node:child_process");
 const { main } = require("../scripts/project.cjs");
 const store = require("../scripts/lib/store.cjs");
 const runs = require("../scripts/lib/runs.cjs");
-const delivery = require("../scripts/lib/delivery.cjs");
 
 function project(t) {
   const base = fs.realpathSync.native(os.tmpdir()), root = fs.mkdtempSync(path.join(base, "cc-cli-examples-"));
@@ -24,14 +23,15 @@ function rejectWithoutWrite(root, code, action) {
 
 test("CLI names bad commands and arguments, gives valid options, and does not mutate the project", t => {
   const root = project(t), journal = fs.readFileSync(path.join(root, "journal.jsonl"));
+  const recordOptions = ["--project-root", "--input", "--output-format"];
   for (const [argv, rejected, options] of [
-    [["record", "--file", "intake.json"], "--file", ["--project-root", "--input"]],
-    [["record", "intake.json"], "intake.json", ["--project-root", "--input"]],
-    [["record", "--event", "intake.json"], "--event", ["--project-root", "--input"]],
-    [["record", "--input"], "--input", ["--project-root", "--input"]],
-    [["record", "--project-root", root], "--input", ["--project-root", "--input"]],
-    [["record", "--input", "a", "--input", "b"], "--input", ["--project-root", "--input"]],
-    [["status", "--input", "a"], "--input", ["--project-root"]],
+    [["record", "--file", "intake.json"], "--file", recordOptions],
+    [["record", "intake.json"], "intake.json", recordOptions],
+    [["record", "--event", "intake.json"], "--event", recordOptions],
+    [["record", "--input"], "--input", recordOptions],
+    [["record", "--project-root", root], "--input", recordOptions],
+    [["record", "--input", "a", "--input", "b"], "--input", recordOptions],
+    [["status", "--input", "a"], "--input", ["--project-root", "--output-format"]],
     [["capabilities", "--project-root", root], "--project-root", []]
   ]) {
     assert.throws(() => main(argv), error => {
@@ -49,11 +49,11 @@ test("CLI names bad commands and arguments, gives valid options, and does not mu
   assert.deepEqual(fs.readFileSync(path.join(root, "journal.jsonl")), journal);
   const processResult = spawnSync(process.execPath, [path.resolve(__dirname, "../scripts/project.cjs"), "record", "--file", "intake.json"], { encoding: "utf8", windowsHide: true });
   assert.equal(processResult.status, 1);
-  assert.deepEqual(JSON.parse(processResult.stdout).details.allowed_options, ["--project-root", "--input"]);
+  assert.deepEqual(JSON.parse(processResult.stdout).details.allowed_options, recordOptions);
   assert.equal(main(["capabilities"]).ok, true);
 });
 
-test("conventional help forms are project-free and the patch example preserves actual source attribution", t => {
+test("conventional help forms are project-free and the v7 patch example preserves actual source attribution", t => {
   for (const argv of [["help"], ["--help"]]) assert.equal(main(argv).ok, true);
   for (const command of main(["help"]).commands) {
     assert.deepEqual(main(["help", command]), main([command, "--help"]));
@@ -63,7 +63,7 @@ test("conventional help forms are project-free and the patch example preserves a
   const root = project(t);
   submit(root, { at: store.context(root, { mode: "brief" }).state_token, op: "memory_updated", changes: { evidence: [{ evidence_id: "source-help", kind: "user_statement", source_ref: "chat:source", source_excerpt: "We allocated offers by lottery.", summary: "User account of assignment." }] } }, "submit");
   const before = store.status(root).project.evidence[0];
-  const patch = main(["submit", "--help"]).example_input;
+  const patch = main(["submit", "--help"]).legacy_v7_example;
   patch.at = store.context(root, { mode: "brief" }).state_token;
   patch.changes.evidence[0].evidence_id = before.evidence_id;
   submit(root, patch, "submit");
@@ -73,12 +73,12 @@ test("conventional help forms are project-free and the patch example preserves a
   assert.deepEqual(after.limitations, patch.changes.evidence[0].patch.limitations);
 });
 
-test("documented requests execute from intake to findings and preserve scope and closeout rejections", t => {
+test("documented v7 requests execute from intake to findings and preserve scope and closeout rejections", t => {
   const root = project(t);
-  const documentation = fs.readFileSync(path.resolve(__dirname, "../references/record-examples.md"), "utf8");
+  const documentation = fs.readFileSync(path.resolve(__dirname, "../references/v7/record-examples.md"), "utf8");
   const requests = [...documentation.matchAll(/```json\r?\n([\s\S]*?)\r?\n```/g)].map(match => JSON.parse(match[1]));
-  assert.equal(requests.length, 5);
-  const [intake, offer, accepted, start, closeout] = requests;
+  assert.equal(requests.length, 7);
+  const [intake, offer, acceptSource, observedOffer, accepted, start, closeout] = requests;
   fs.writeFileSync(path.join(root, "values.json"), "[1,3,5]\n");
   submit(root, intake);
   const incomplete = structuredClone(offer); delete incomplete.payload.changes.action_scopes[0].findings_refs;
@@ -94,9 +94,8 @@ test("documented requests execute from intake to findings and preserve scope and
   const premature = { ...start, expected_last_event_id: "event-offer" };
   assert.throws(() => submit(root, premature, "start-run"), error => ["MISSING_INTERPRETATION", "INVALID_AUTHORIZATION", "UNKNOWN_REFERENCE"].includes(error.code));
   assert.equal(fs.existsSync(path.join(root, "runs/run-mean")), false);
-  // The synthetic host emitted these exact bytes. Production uses actual host capture.
-  fs.writeFileSync(path.join(root, "actual-message.txt"), receipt.rendered_response);
-  delivery.observe(root, { event_id: "event-delivery", expected_project_id: "project-example", expected_last_event_id: "event-offer", delivery_id: "delivery-proposal", exchange_ref: "exchange-proposal", observation: "assistant_emission", message_path: "actual-message.txt", source_ref: "fixture-host:assistant-1" });
+  submit(root, acceptSource);
+  submit(root, observedOffer, "observe-exchange");
   const noProtocol = structuredClone(accepted); delete noProtocol.payload.protocol;
   rejectWithoutWrite(root, "INVALID_INPUT", () => submit(root, noProtocol));
   const misplacedAssignment = structuredClone(accepted); misplacedAssignment.payload.interpretation.next_action.specialist_id = "design_worker";
@@ -125,10 +124,10 @@ test("documented requests execute from intake to findings and preserve scope and
   assert.equal(runs.verify(root).ok, true);
 });
 
-test("the documented ordinary turn commits intake and reply together without manual identities or links", t => {
+test("the documented v7 ordinary turn commits intake and reply together without manual identities or links", t => {
   const root = project(t);
   submit(root, { event_id: "event-current", expected_project_id: "project-example", expected_last_event_id: "event-init", type: "memory_updated", payload: { changes: { project_understanding: { materials: ["User context is available."] } } } });
-  const documentation = fs.readFileSync(path.resolve(__dirname, "../references/authoring.md"), "utf8");
+  const documentation = fs.readFileSync(path.resolve(__dirname, "../references/v7/authoring.md"), "utf8");
   const section = documentation.split("## One ordinary incoming turn")[1].split("## Selected work and corrections")[0];
   const requests = [...section.matchAll(/```json\r?\n([\s\S]*?)\r?\n```/g)].map(match => JSON.parse(match[1]));
   assert.equal(requests.length, 1);

@@ -1,6 +1,6 @@
 # Causal Consultant
 
-[![Version 8.1.4](https://img.shields.io/badge/version-8.1.4-blue)](SKILL.md)
+[![Version 9.4.3](https://img.shields.io/badge/version-9.4.3-blue)](SKILL.md)
 
 An **interactive research skill** for developing causal questions, planning
 studies, and interpreting evidence. It works with you through a conversation:
@@ -26,16 +26,21 @@ revising recommendations as new information arrives.
   to the causal target, feasible comparison, measurement timing, and available
   resources. Investigate relevant methods when the design needs them, and keep
   numerical recommendations conditional on their planning assumptions.
-- **Develop the work together.** Discuss choices before undertaking scoped
-  analysis or reporting. Adapt explanations to your background, respond to
-  corrections, and keep the original scientific question in view.
+- **Agree on what the estimate would mean.** Before fitting a model, settle
+  the comparison, population and outcome with the consultant. If a new fact
+  changes the analysis, revisit the affected choice and keep the rest of the
+  agreement in place.
 
-You can ask for an explanation, provide partial information, change direction,
-pause, or return later. Saved project memory retains relevant context, decisions,
-findings, partial answers, and unresolved questions. When useful, you can revisit
-a few important pending questions; information needed for the proposed
-work is asked directly. Replies stay concise, with clear answers, questions, and
-next steps. A report is available when useful; it is optional.
+For example, suppose a school district asks whether tutoring worked. A study
+that randomly offered places can estimate the effect of **being offered a
+place**. If the district wants the effect of **attending tutoring**, the
+consultant can ask who actually attended and explain what further assumptions
+that comparison would need.
+
+Each reply opens with 🔶 **[What has been done]**, a short summary. Answers,
+questions and next steps appear when useful. You can answer just one question,
+correct an assumption, pause, or return later. Project memory keeps track of
+what you agreed to and what remains open. You can request a report at any point.
 
 ## Start a conversation
 
@@ -67,10 +72,9 @@ We constructed three groups of cases:
 
 - **Reusable synthetic problems:** tutoring study design, observational
   difference-in-differences, treatment-effect heterogeneity and policy, and
-  data-quality problems. Each can be paired with a typical user, a novice who
-  presses for a preferred conclusion, or an expert who proposes alternatives.
+  data-quality problems.
 - **Real-data investigation:** the RGGVY rural electrification study in
-  Chhattisgarh, India, with a fixed Research Coordinator seeking a defensible
+  Chhattisgarh, India, with a Research Coordinator seeking a defensible
   household-welfare report.
 - **Prospective study planning:** four fictional studies of a mask campaign in
   France, rural assistance and forest clearing in Peru, medication and depression
@@ -79,10 +83,12 @@ We constructed three groups of cases:
   exist. The medication case also requests a conditional sample-size calculation.
   These planning cases do not require a saved report.
 
-The four reusable problems across three personas give 12 combinations; the five
-standalone cases bring the total to **17 configurations**. See the
-[tester README](https://github.com/rqzhu-aide/interactive-test#readme) for case
-selectors, setup, and the interactive run steps.
+The four synthetic problems and RGGVY support **Standard**, **Novice (skill-on)**,
+**Novice (skill-off)** and **Novice (simple-prompt)**. The four prospective
+planning cases support **Standard** and **Novice (simple-prompt)**. In the
+latter setting, an impatient planner answers selectively and truthfully, and the
+runner adds a causal reminder to each follow-up with the consultant skill off.
+The [tester README](https://github.com/rqzhu-aide/interactive-test#readme) gives the commands for each setting.
 
 ## Further details
 

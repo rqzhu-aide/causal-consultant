@@ -12,6 +12,11 @@ const SECTIONS = [
   ["understanding", "Current understanding"], ["questions", "Open questions"],
   ["choices", "Analytic choices"], ["work", "Work and continuation"]
 ];
+const ASSISTANT_GUIDANCE = "Before replying, follow Lead closeout: connect new evidence to the user's goal "
+  + "and current questions. Start with one unnumbered paragraph in response.status. "
+  + "Use A for answers and findings, Q for useful user input, and N for selectable "
+  + "continuation. Omit unused sections. Keep flat labels and existing word budgets. "
+  + "Respect accepted work, pauses and closure without inventing a menu.";
 const array = value => Array.isArray(value) ? value : [];
 const unique = values => [...new Set(values.filter(value => typeof value === "string" && value))];
 const present = value => value !== undefined && value !== null && value !== ""
@@ -21,6 +26,8 @@ const pick = (value, names) => Object.fromEntries(names.filter(name => present(v
 const number = ref => Number(String(ref || "").match(/^e(\d+)/)?.[1] || 0);
 const exact = record => /^e\d+(?:\/|$)/.test(record.ref) ? record.ref : record.ref + "@" + record.event_ref;
 const identity = value => typeof value === "string" ? value.split("@")[0] : value?.ref;
+const recordedAnswer = item => item.kind === "answer" || item.kind === "other"
+  && typeof item.question_ref === "string" && item.question_ref.trim() !== "" && Object.hasOwn(item, "answer_status");
 
 function snapshot(loaded) {
   return { format: "consultation-context-v8", case: structuredClone(loaded.header.case),
@@ -57,23 +64,16 @@ function definitionBefore(loaded, ref, eventRef) {
   return records.resolveAt(loaded, ref, eventRef);
 }
 
-// A metadata-only chain has one applicability identity while its exact saved
-// versions remain available. Changed source bindings also break that chain.
-function questionVersion(loaded, record) {
-  const signature = version => {
-    const { category, ...body } = version.body;
-    return canonical({ body, sources: records.references(body)
-      .map(ref => exact(definitionBefore(loaded, ref, version.event_ref))).sort() });
-  };
-  const versions = loaded.entries.filter(entry => number(entry.id) <= number(record.event_ref))
-    .flatMap(entry => records.definitions(entry)).filter(value => value.kind === "question" && value.ref === record.ref);
-  let anchor = record;
-  const expected = signature(record);
-  for (let index = versions.length - 2; index >= 0; index--) {
-    if (signature(versions[index]) !== expected) break;
-    anchor = versions[index];
-  }
-  return exact(anchor);
+function currentUserContext(loaded) {
+  // Replacement links survive later complete definitions that omit the link.
+  // An exact historical replacement does not suppress a newer current version.
+  const replaced = new Set(loaded.entries.flatMap(entry => records.definitions(entry))
+    .filter(record => record.kind === "user_context").map(record => record.body.supersedes).filter(Boolean));
+  return array(loaded.state.user_context).filter(item => {
+    const version = loaded.state.history_index?.[item.context_id]?.event_ref;
+    return !["superseded", "withdrawn", "retired"].includes(item.status)
+      && !replaced.has(item.context_id) && !replaced.has(item.context_id + "@" + version);
+  });
 }
 
 function conditionLinks(loaded, evidence, read, historical = false) {
@@ -172,7 +172,7 @@ function replyEntries(loaded, read) {
 
 function answerCommunication(loaded, question, reply) {
   const ref = question.question_id;
-  const actual = reply.items.filter(item => item.kind === "answer" && identity(item.question_ref) === ref);
+  const actual = reply.items.filter(item => recordedAnswer(item) && identity(item.question_ref) === ref);
   const base = { reply_ref: reply.ref, actual_refs: unique(reply.actual.observation_refs || []),
     ...(reply.actual.delivery?.ref ? { delivery_ref: reply.actual.delivery.ref } : {}) };
   if (reply.actual.status !== "current") return { ...base, status: "unconfirmed",
@@ -181,11 +181,11 @@ function answerCommunication(loaded, question, reply) {
     reason: actual.length ? "The actual reply has multiple answer mappings for this question."
       : "The actual reply has no mapped answer for this prepared answer." };
   const answer = actual[0];
-  const answerStatus = answer.answer_status ?? answer.status;
+  const answerStatus = answer.kind === "other" ? answer.answer_status : answer.answer_status ?? answer.status;
   let previous, applicable = false;
   try {
     previous = definitionBefore(loaded, answer.question_ref, reply.question_version_at);
-    applicable = questionVersion(loaded, previous) === questionVersion(loaded, records.resolve(loaded, ref));
+    applicable = records.questionVersion(loaded, previous) === records.questionVersion(loaded, records.resolve(loaded, ref));
   } catch (_) { /* Specific gap below. */ }
   if (!applicable) return { ...base, status: "unconfirmed",
     reason: "The recorded answer concerns an earlier or unavailable question definition; reconcile applicability before relying on it.",
@@ -222,7 +222,7 @@ function questionCommunication(loaded, question, replies) {
     .some(item => identity(item.question_ref) === ref) || reply.items.some(item => identity(item.question_ref) === ref));
   const latest = related.filter(reply => array(reply.saved.body.response?.user_questions)
     .some(item => identity(item.question_ref) === ref)
-    || reply.items.some(item => item.kind === "answer" && identity(item.question_ref) === ref)).at(-1);
+    || reply.items.some(item => recordedAnswer(item) && identity(item.question_ref) === ref)).at(-1);
   if (!latest) return question.status === "answered" ? { status: "unconfirmed",
     reason: "A supported answer is recorded; actual communication has not been established." } : null;
   const current = answerCommunication(loaded, question, latest);
@@ -231,12 +231,13 @@ function questionCommunication(loaded, question, replies) {
   // Keep an earlier observed answer as history even when the latest draft or
   // changed question cannot be confirmed. Later actual dispositions still win.
   const earlier = related.slice(0, related.indexOf(latest)).filter(reply => reply.actual.status === "current"
-    && reply.items.some(item => item.kind === "answer" && identity(item.question_ref) === ref)).at(-1);
+    && reply.items.some(item => recordedAnswer(item) && identity(item.question_ref) === ref)).at(-1);
   if (!earlier) return current;
   const prior = answerCommunication(loaded, question, earlier);
-  const observedAnswers = earlier.items.filter(item => item.kind === "answer" && identity(item.question_ref) === ref);
+  const observedAnswers = earlier.items.filter(item => recordedAnswer(item) && identity(item.question_ref) === ref);
   const previousActual = { ...prior, ...(observedAnswers.length === 1
-    ? { recorded_answer_status: observedAnswers[0].answer_status ?? observedAnswers[0].status ?? "unspecified" } : {}) };
+    ? { recorded_answer_status: (observedAnswers[0].kind === "other" ? observedAnswers[0].answer_status
+      : observedAnswers[0].answer_status ?? observedAnswers[0].status) ?? "unspecified" } : {}) };
 
   const normalizeText = value => typeof value === "string" ? value.trim().replace(/\r\n/g, "\n") : null;
   const signature = reply => {
@@ -246,13 +247,13 @@ function questionCommunication(loaded, question, replies) {
     try {
       return JSON.stringify({ text: normalizeText(answer.answer),
         echo_question: Boolean(answer.echo_question), question_text: answer.echo_question ? normalizeText(answer.text) : null,
-        question: questionVersion(loaded, definitionBefore(loaded, answer.question_ref, reply.question_version_at)),
+        question: records.questionVersion(loaded, definitionBefore(loaded, answer.question_ref, reply.question_version_at)),
         basis: array(answer.basis_refs).map(value => exact(definitionBefore(loaded, value, reply.question_version_at))).sort(),
         scope: answer.scope_ref || null });
     } catch (_) { return null; }
   };
   const draft = array(earlier.saved.body.response?.user_questions).find(item => identity(item.question_ref) === ref);
-  const observed = earlier.items.find(item => item.kind === "answer" && identity(item.question_ref) === ref);
+  const observed = earlier.items.find(item => recordedAnswer(item) && identity(item.question_ref) === ref);
   const oldSignature = signature(earlier);
   const relevant = new Set([ref, earlier.ref, ...array(earlier.actual.observation_refs), ...array(draft?.basis_refs), draft?.scope_ref]
     .filter(Boolean).map(value => identity(value).split("/")[0]));
@@ -324,15 +325,21 @@ function selection(loaded) {
     const raw = state.project_understanding?.[field];
     const text = typeof raw === "string" ? raw : raw?.text;
     if (!present(text)) continue;
-    const owner = state.state_meta.overview_sources?.[field] || raw;
+    const binding = state.state_meta.overview_sources?.[field];
+    const owner = binding || raw;
     const refs = read.refs(Array.isArray(owner) ? owner : owner?.basis_refs || owner?.refs || [], owner?.event_ref);
+    // The overview binding supplies its exact owner as the first basis reference.
+    const target = field === "causal_target" && binding ? read.get(refs[0]) : null;
+    const contributions = target?.kind === "scientific_decision" && target.body.kind === "target"
+      ? unique(array(target.body.user_contribution_refs)) : [];
     if (owner?.event_ref) refs.push(owner.event_ref);
     section.purpose.push({ kind: "overview", field, label, text, refs: unique(refs),
+      ...(contributions.length ? { user_contribution_refs: contributions } : {}),
       ...(!refs.length ? { gap: "The overview's source relationship is not recorded." } : {}) });
   }
   if (!section.purpose.length) section.purpose.push({ kind: "gap", text: "The research objective and current target are not yet recorded." });
 
-  const activeContext = array(state.user_context).filter(item => !["superseded", "withdrawn", "retired"].includes(item.status));
+  const activeContext = currentUserContext(loaded);
   for (const [kind, label, unknown] of [["domain_expertise", "Domain expertise", "Not yet established"],
     ["statistical_expertise", "Statistical expertise", "Not yet established"],
     ["communication", "Communication preferences", "Not separately recorded"]]) {
@@ -414,6 +421,7 @@ function selection(loaded) {
     let permission;
     try { permission = workflow.permission(loaded, scope.ref); }
     catch (error) { permission = { status: "unresolved", scope_ref: scope.ref, reason: error.message }; }
+    const outstanding = workflow.scopePrerequisites(loaded, scope.ref);
     const decisionRun = runs.find(run => (run.authorization_ref || run.decision) === permission.decision_ref);
     const outstandingRun = runs.some(run => ["started", "failed"].includes(run.phase));
     const replacedAndCompleted = permission.status === "stale" && !outstandingRun && completedSuccessor(scope.ref);
@@ -424,7 +432,8 @@ function selection(loaded) {
     section.work.push({ kind: "permission", ...permission, run_refs: runs.map(run => run.ref),
       ...(offered.has(scope.ref) ? offered.get(scope.ref) : {}),
       ...(permission.status === "offered" && offered.get(scope.ref)?.communication === "prepared_only" ? { status: "prepared" } : {}),
-      ...(scope.terms?.target ? { target: scope.terms.target } : {}),
+      ...pick(scope.terms, ["target", "claim_boundary"]),
+      ...(outstanding.length ? { outstanding_questions: outstanding } : {}),
       ...(permission.status === "accepted" ? { meaning: "Acceptance is recorded; current direction separately controls execution." } : {}) });
   }
   const direction = state.consultation;
@@ -550,7 +559,8 @@ function selection(loaded) {
   return sections.filter(item => ["purpose", "user_context"].includes(item.id) || item.items.length);
 }
 
-const label = key => key.replace(/_/g, " ").replace(/^./, char => char.toUpperCase());
+const label = key => key === "user_contribution_refs" ? "Researcher messages"
+  : key.replace(/_/g, " ").replace(/^./, char => char.toUpperCase());
 function itemText(item) {
   const refs = unique([item.ref, ...array(item.refs), ...array(item.basis_refs)]);
   if (item.kind === "profile") return item.label + ": " + (item.text || array(item.facts)
@@ -575,6 +585,7 @@ function build(loaded) {
   const caseId = typeof header === "object" ? header?.id || header?.key || loaded.state.state_meta.project_id : loaded.state.state_meta.project_id;
   const markdown = ["# Case brief", "", "Case: " + caseName + (caseId && caseId !== caseName ? " (" + caseId + ")" : ""),
     "Journal snapshot: " + (loaded.state.state_meta.last_event_id || "e0"), "",
+    "Assistant guidance: " + ASSISTANT_GUIDANCE, "",
     ...sections.flatMap(section => ["## " + section.title, "", ...section.items.flatMap(item => ["- " + itemText(item).replace(/\r?\n/g, "\n  "), ""])])].join("\n");
   return { markdown, sections };
 }
@@ -636,6 +647,142 @@ function expanded(loaded, refs, includeSources = false) {
   return { requested: roots, records: [...bodies.values()], links, ...(read.gaps.length ? { gaps: read.gaps } : {}) };
 }
 
+// Editing candidates are bounded by current visibility and direct attribution.
+// They are deliberately independent of expanded()'s historical source walk.
+function currentDefinitions(loaded, refs, selected) {
+  const read = reader(loaded), candidates = new Map(), sources = new Set(), gaps = [];
+  const objectiveAnchors = new Set(), handlingAnchors = new Set(), objectiveQuestions = new Set();
+  const scopeAnchors = new Set(), scopeQuestions = new Set();
+  const mutable = ref => Object.hasOwn(records.COLLECTIONS, loaded.state.history_index?.[identity(ref)]?.kind);
+  const add = (ref, reason) => {
+    const entity = identity(ref);
+    if (!mutable(entity)) return;
+    if (!candidates.has(entity)) candidates.set(entity, new Map());
+    candidates.get(entity).set(canonical(reason), reason);
+  };
+  const at = (ref, owner) => {
+    try { return definitionBefore(loaded, ref, owner.event_ref); }
+    catch (error) { read.gaps.push({ kind: "record_gap", ref, code: error.code, message: error.message }); return null; }
+  };
+  const messageAnchor = (record, anchors) => {
+    if (record?.kind === "user_message") anchors.add(exact(record));
+    else if (record?.kind === "evidence" && record.body.kind === "user_statement") {
+      const message = at(record.body.source_ref, record);
+      if (message?.kind === "user_message") anchors.add(exact(message));
+    }
+  };
+  const directSources = (owner, anchors, questions) => {
+    messageAnchor(owner, anchors);
+    if (owner.kind === "question" && owner.body.origin === "user") questions?.add(owner.ref);
+    for (const ref of unique([...array(owner.body.basis_refs), ...array(owner.body.user_contribution_refs)])) {
+      const source = at(ref, owner);
+      messageAnchor(source, anchors);
+      if (source?.kind === "question" && source.body.origin === "user") questions?.add(source.ref);
+    }
+  };
+  const owner = (bound, reason, anchors, questions) => {
+    if (!bound) return;
+    directSources(bound, anchors, questions);
+    if (!mutable(bound.ref)) return;
+    add(bound.ref, reason);
+    const current = read.get(bound.ref);
+    if (current) {
+      if (exact(bound) !== exact(current)) sources.add(exact(bound));
+      directSources(current, anchors, questions);
+    }
+  };
+  const handling = record => {
+    if (record.kind === "user_message") { handlingAnchors.add(exact(record)); return; }
+    const respondsTo = ["work", "review"].includes(record.kind) ? record.body.responds_to : record.ref;
+    if (!respondsTo || !["knowledge", "interpretation", "decision", "work", "review"].includes(record.kind)) return;
+    // A knowledge root without incoming handling is an ordinary knowledge save.
+    if (["knowledge", "interpretation", "decision"].includes(record.kind) && !record.body.user_message && !record.body.responds_to) return;
+    try { records.handling(loaded, respondsTo).incoming.forEach(ref => handlingAnchors.add(ref)); }
+    catch (error) { read.gaps.push({ kind: "handling_gap", ref: record.ref, code: error.code, message: error.message }); }
+  };
+  const scopes = new Set();
+  const runScope = record => {
+    if (record?.kind !== "work") return;
+    const run = array(loaded.state.runs).find(value => value.ref === (record.body.run || record.ref));
+    if (run?.scope_ref || run?.scope) scopes.add(run.scope_ref || run.scope);
+  };
+  if (loaded.state.focus_scope_ref) scopes.add(loaded.state.focus_scope_ref);
+  for (const ref of refs) {
+    if (mutable(ref)) add(ref, { kind: "focused_entity_current" });
+    const root = read.get(ref);
+    if (!root) continue;
+    handling(root);
+    if (root.kind === "scope") scopes.add(root.ref);
+    runScope(root);
+    // A review's directly assessed run keeps its actual scope available after
+    // later steering clears focus. Other historical ancestry is not selection.
+    if (root.kind === "review") for (const ref of array(root.body.work_refs)) runScope(at(ref, root));
+  }
+  for (const row of selected.find(section => section.id === "choices")?.items || []) {
+    const record = read.get(row.ref);
+    if (record?.kind === "route" && loaded.state.history_index?.[record.ref]?.event_ref === record.event_ref)
+      add(record.ref, { kind: "brief_route_current" });
+  }
+  for (const context of currentUserContext(loaded)) if (context.kind === "constraint")
+    add(context.context_id, { kind: "current_constraint" });
+  for (const field of ["objective", "causal_target"]) {
+    const binding = loaded.state.state_meta.overview_sources?.[field];
+    if (!binding) continue;
+    const bound = at(binding.record_ref || binding.ref, binding);
+    owner(bound, { kind: "overview_owner_current", field, ...(bound ? { source_ref: exact(bound) } : {}) },
+      objectiveAnchors, objectiveQuestions);
+  }
+  for (const scopeRef of scopes) {
+    const scope = read.get(scopeRef);
+    if (scope?.kind !== "scope") continue;
+    for (const binding of array(scope.body.basis_versions)) {
+      const bound = at(binding.ref, binding);
+      if (bound?.kind !== "scientific_decision" || bound.body.kind !== "target") continue;
+      const current = read.get(bound.ref);
+      if (current?.body.kind !== "target" || current.body.status !== "current") continue;
+      owner(bound, { kind: "scope_target_current", scope_ref: scope.ref, source_ref: exact(bound) }, scopeAnchors, scopeQuestions);
+    }
+  }
+  let hasObjectiveQuestion = false;
+  for (const question of array(loaded.state.questions).filter(value => value.origin === "user")) {
+    const current = read.get(question.question_id);
+    if (!current) continue;
+    const anchors = new Set();
+    directSources(current, anchors);
+    if (objectiveQuestions.has(current.ref)) {
+      add(current.ref, { kind: "objective_question_reference" });
+      hasObjectiveQuestion = true;
+    }
+    const objectiveOverlap = [...anchors].filter(ref => objectiveAnchors.has(ref));
+    if (objectiveOverlap.length) {
+      add(current.ref, { kind: "objective_question_source", source_refs: objectiveOverlap });
+      hasObjectiveQuestion = true;
+    }
+    if (scopeQuestions.has(current.ref)) add(current.ref, { kind: "scope_target_question_reference" });
+    const scopeOverlap = [...anchors].filter(ref => scopeAnchors.has(ref));
+    if (scopeOverlap.length) add(current.ref, { kind: "scope_target_question_source", source_refs: scopeOverlap });
+    const handledOverlap = [...anchors].filter(ref => handlingAnchors.has(ref));
+    if (handledOverlap.length) add(current.ref, { kind: "handled_question_source", source_refs: handledOverlap });
+  }
+  if (!hasObjectiveQuestion) for (const question of array(loaded.state.questions)) {
+    if (question.origin === "user" && question.status !== "retired")
+      add(question.question_id, { kind: "objective_question_link_unrecorded" });
+  }
+  const definitions = [];
+  for (const [entity, reasons] of candidates) {
+    const eventRef = loaded.state.history_index?.[entity]?.event_ref, ref = entity + "@" + eventRef;
+    const entry = loaded.entries.find(value => value.id === eventRef);
+    const updates = array(entry?.data.updates).filter(update => update.entity === entity);
+    if (updates.length !== 1) {
+      gaps.push({ kind: "current_definition_gap", entity, ref, code: "CURRENT_DEFINITION_UNAVAILABLE",
+        message: "The exact current saved authoring update is unavailable; no definition was reconstructed." });
+      continue;
+    }
+    definitions.push({ entity, ref, reasons: [...reasons.values()], update: structuredClone(updates[0]) });
+  }
+  return { definitions, source_refs: [...sources], gaps: [...read.gaps, ...gaps] };
+}
+
 function context(loaded, request = {}) {
   if (!request || typeof request !== "object" || Array.isArray(request)) fail("INVALID_INPUT", "Context request must be an object.");
   for (const field of ["refs", "records", "focus_refs"]) {
@@ -643,7 +790,8 @@ function context(loaded, request = {}) {
   }
   const mode = Object.hasOwn(request, "mode") ? request.mode
     : Object.hasOwn(request, "focus_refs") ? "focused" : "brief";
-  if (mode === "brief") return { ...snapshot(loaded), mode, sections: selection(loaded),
+  if (mode === "brief") return { ...snapshot(loaded), mode, saved_selection: structuredClone(loaded.state.case_brief),
+    assistant_guidance: ASSISTANT_GUIDANCE, sections: selection(loaded),
     lookup: { mode: "record", exact_references: true, header_ref: "e0" } };
   if (mode === "record") {
     const refs = recordRequests(request);
@@ -655,8 +803,15 @@ function context(loaded, request = {}) {
     const refs = unique([...array(request.focus_refs), ...recordRequests(request)]);
     if (!refs.length) fail("INVALID_INPUT", "Focused context requires focus_refs.");
     const selected = selection(loaded);
-    return { ...snapshot(loaded), mode, ...expanded(loaded, refs, true),
-      continuation: selected.filter(section => ["purpose", "user_context", "questions", "work"].includes(section.id)) };
+    const current = currentDefinitions(loaded, refs, selected), historical = expanded(loaded, refs, true);
+    const sources = current.source_refs.length ? expanded(loaded, current.source_refs) : { records: [], links: [] };
+    const merge = values => [...new Map(values.map(value => [value.ref, value])).values()];
+    const gaps = [...new Map([...array(historical.gaps), ...array(sources.gaps), ...current.gaps]
+      .map(gap => [canonical(JSON.parse(JSON.stringify(gap))), gap])).values()];
+    return { ...snapshot(loaded), mode, ...historical, saved_selection: structuredClone(loaded.state.case_brief),
+      records: merge([...historical.records, ...sources.records]), links: merge([...historical.links, ...sources.links]),
+      ...(gaps.length ? { gaps } : {}), current_definitions: current.definitions,
+      continuation: selected.filter(section => ["purpose", "user_context", "questions", "choices", "work"].includes(section.id)) };
   }
   if (mode === "status") return { ...snapshot(loaded), mode, state: structuredClone(loaded.state),
     user_messages: loaded.entries.filter(entry => entry.type === "user_message").map(entry => ({ ref: entry.id })),
